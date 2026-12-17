@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import './WindowsExplorer.scss';
+import { isTouchDevice } from '../../../utils/device';
 import folderIcon from '../../../assets/icons/my_computer.ico'; // temporary folder-like icon
 import { initialDesktopIcons } from '../../../config/desktopIcons';
 
@@ -77,7 +78,11 @@ const WindowsExplorer = ({ onOpenWindow }) => {
                     <div
                         key={entry.id || entry.name}
                         className="explorer-item"
+                        role="button"
+                        tabIndex={0}
+                        onClick={() => { if (isTouchDevice()) handleOpen(entry); }}
                         onDoubleClick={() => handleOpen(entry)}
+                        onKeyDown={(e) => { if (e.key === 'Enter') handleOpen(entry); }}
                         title={entry.name}
                     >
                         <div className="icon-wrap">

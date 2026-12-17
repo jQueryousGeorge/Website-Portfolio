@@ -1,0 +1,18 @@
+# Netlify settings (used only if the site is hosted on Netlify).
+[build]
+  command = "npm run build"
+  publish = "build"
+
+[build.environment]
+  NODE_VERSION = "20"
+  # Create React App treats lint warnings as errors when CI=true, which Netlify sets.
+  # Keep warnings as warnings so a stray unused import can't block a deploy.
+  CI = "false"
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Frame-Options = "DENY"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=()"

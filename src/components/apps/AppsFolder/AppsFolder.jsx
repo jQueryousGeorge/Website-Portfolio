@@ -1,5 +1,6 @@
 import React from 'react';
 import './AppsFolder.scss';
+import { isTouchDevice } from '../../../utils/device';
 import Calculator from '../Calculator/Calculator';
 import Notepad from '../Notepad/Notepad';
 import WindowsExplorer from '../WindowsExplorer/WindowsExplorer';
@@ -66,7 +67,16 @@ const AppsFolder = ({ onOpenWindow }) => {
     return (
         <div className="apps-folder">
             {APPS_FOLDER_SHORTCUTS.map(s => (
-                <div key={s.id} className="apps-item" onDoubleClick={() => openShortcut(s)} title={s.name}>
+                <div
+                    key={s.id}
+                    className="apps-item"
+                    role="button"
+                    tabIndex={0}
+                    onClick={() => { if (isTouchDevice()) openShortcut(s); }}
+                    onDoubleClick={() => openShortcut(s)}
+                    onKeyDown={(e) => { if (e.key === 'Enter') openShortcut(s); }}
+                    title={s.name}
+                >
                     <div className="icon-wrap"><img src={s.icon} alt={s.name} /></div>
                     <div className="label">{s.name}</div>
                 </div>

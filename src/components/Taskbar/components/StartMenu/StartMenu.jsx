@@ -19,6 +19,9 @@ import textDocumentIcon from '../../../../assets/icons/text_document.ico';
 import documentsFolderIcon from '../../../../assets/icons/documents_folder.ico';
 import runIcon from '../../../../assets/icons/run.ico';
 import Run from '../../../apps/Run/Run';
+import aboutMeIcon from '../../../../assets/icons/about_me_icon.ico';
+import projectsIcon from '../../../../assets/icons/user_with_computer.ico';
+import contactIcon from '../../../../assets/icons/mailbox_with_phone.ico';
 
 const StartMenu = ({ isOpen, onClose, onOpenWindow }) => {
     const [activeSubmenuByLevel, setActiveSubmenuByLevel] = useState({});
@@ -202,6 +205,7 @@ const StartMenu = ({ isOpen, onClose, onOpenWindow }) => {
             onOpenWindow({
                 id: 'aboutMeWindow',
                 title: 'About Me',
+                icon: aboutMeIcon,
                 contentType: 'component',
                 contentComponent: AboutMe,
                 defaultPosition: { x: 150, y: 100 },
@@ -247,7 +251,8 @@ const StartMenu = ({ isOpen, onClose, onOpenWindow }) => {
         if (item.id === 'projects') {
             onOpenWindow({
                 id: 'projectsWindow',
-                title: 'My Projects',
+                title: 'Projects',
+                icon: projectsIcon,
                 contentType: 'component',
                 contentComponent: Projects,
                 defaultPosition: { x: 200, y: 150 },
@@ -261,7 +266,8 @@ const StartMenu = ({ isOpen, onClose, onOpenWindow }) => {
         if (item.id === 'contact') {
             onOpenWindow({
                 id: 'contactWindow',
-                title: 'Contact',
+                title: 'Contact Me',
+                icon: contactIcon,
                 contentType: 'component',
                 contentComponent: Contact,
                 defaultPosition: { x: 250, y: 200 },

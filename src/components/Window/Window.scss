@@ -266,3 +266,36 @@
         background-image: url("data:image/svg+xml,%3Csvg width='8' height='8' viewBox='0 0 8 8' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M2 0v8l4-4z' fill='%23000'/%3E%3C/svg%3E");
     }
 }
+// Phones and small tablets: a draggable 600px window doesn't fit, so every window
+// opens full-screen above the taskbar. The !important rules override the inline
+// position and size that Window.jsx sets for desktop screens.
+@media (max-width: 768px) {
+    .window {
+        left: 0 !important;
+        top: 0 !important;
+        width: 100% !important;
+        height: calc(100% - 36px) !important;
+        resize: none;
+        user-select: text;
+
+        &::after {
+            display: none;
+        }
+    }
+
+    .title-bar {
+        height: 28px;
+        cursor: default;
+    }
+
+    // Bigger close/minimize/maximize targets for fingers
+    .title-bar-button {
+        width: 24px;
+        height: 22px;
+    }
+
+    .window-content {
+        overflow: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+}

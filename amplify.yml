@@ -1,0 +1,19 @@
+# AWS Amplify Hosting build settings (used only if the site is hosted on Amplify).
+version: 1
+frontend:
+  phases:
+    preBuild:
+      commands:
+        - nvm use 20 || true
+        - npm ci
+    build:
+      commands:
+        # Create React App treats lint warnings as errors when CI=true.
+        - CI=false npm run build
+  artifacts:
+    baseDirectory: build
+    files:
+      - '**/*'
+  cache:
+    paths:
+      - node_modules/**/*

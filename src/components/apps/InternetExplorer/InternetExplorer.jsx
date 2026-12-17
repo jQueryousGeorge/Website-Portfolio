@@ -43,16 +43,12 @@ const InternetExplorer = () => {
 
     const navigateToUrl = (newUrl) => {
         const formattedUrl = formatUrl(newUrl);
-        console.log('Navigating to:', formattedUrl);
-        console.log('Before navigation - History:', history, 'Index:', historyIndex);
-        
         setUrl(formattedUrl);
         setUrlToShow(formattedUrl);
         
         // Update history: remove any forward history and add new URL
         const newHistory = history.slice(0, historyIndex + 1);
         newHistory.push(formattedUrl);
-        console.log('New history:', newHistory, 'New index:', newHistory.length - 1);
         setHistory(newHistory);
         setHistoryIndex(newHistory.length - 1);
     };
@@ -63,18 +59,16 @@ const InternetExplorer = () => {
         }
     };
 
-    const onKeyPress = (event) => {
+    const onKeyDown = (event) => {
         if (event.key === 'Enter') {
             onGo();
         }
     };
 
     const onBack = () => {
-        console.log('Back button clicked', { historyIndex, history });
         if (historyIndex > 0) {
             const newIndex = historyIndex - 1;
             const newUrl = history[newIndex];
-            console.log('Going back to:', newUrl);
             setUrl(newUrl);
             setUrlToShow(newUrl);
             setHistoryIndex(newIndex);
@@ -82,11 +76,9 @@ const InternetExplorer = () => {
     };
 
     const onForward = () => {
-        console.log('Forward button clicked', { historyIndex, history });
         if (historyIndex < history.length - 1) {
             const newIndex = historyIndex + 1;
             const newUrl = history[newIndex];
-            console.log('Going forward to:', newUrl);
             setUrl(newUrl);
             setUrlToShow(newUrl);
             setHistoryIndex(newIndex);
@@ -94,19 +86,17 @@ const InternetExplorer = () => {
     };
 
     const onRefresh = () => {
-        console.log('Refresh button clicked, reloading:', url);
         // Force iframe reload by resetting the src
         if (iframeRef.current) {
             const currentSrc = iframeRef.current.src;
             iframeRef.current.src = 'about:blank';
             setTimeout(() => {
-                iframeRef.current.src = currentSrc;
+                if (iframeRef.current) iframeRef.current.src = currentSrc;
             }, 10);
         }
     };
 
     const onHome = () => {
-        console.log('Home button clicked, navigating to:', HOME_URL);
         navigateToUrl(HOME_URL);
     };
 
@@ -161,7 +151,7 @@ const InternetExplorer = () => {
                     className="ie-address-input"
                     value={urlToShow}
                     onChange={onURLChange}
-                    onKeyPress={onKeyPress}
+                    onKeyDown={onKeyDown}
                     placeholder="Type a web address"
                 />
                 <button className="ie-go-button" onClick={onGo}>Go</button>

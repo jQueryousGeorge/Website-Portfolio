@@ -1,8 +1,9 @@
-@use 'src/styles/variables' as vars;
+@use '../../styles/variables' as vars;
 
 .desktop {
     background-color: vars.$desktop-teal;
     height: 100vh;
+    height: 100dvh; // keeps the taskbar visible under mobile browser toolbars
     width: 100vw;
     position: relative;
     overflow: hidden;
