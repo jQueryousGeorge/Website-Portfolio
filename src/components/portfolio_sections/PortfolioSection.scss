@@ -159,3 +159,40 @@
         }
     }
 }
+// About Me header: optional photo beside name and headline
+.portfolio-section .about-header {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    margin-bottom: 8px;
+
+    h2 {
+        border-bottom: none;
+        margin-bottom: 2px;
+    }
+
+    .about-photo {
+        width: 72px;
+        height: 72px;
+        object-fit: cover;
+        border: 2px solid;
+        border-top-color: vars.$button-shadow;
+        border-left-color: vars.$button-shadow;
+        border-right-color: vars.$button-highlight;
+        border-bottom-color: vars.$button-highlight;
+    }
+
+    .about-headline {
+        font-weight: bold;
+    }
+
+    .about-meta {
+        color: #444444;
+    }
+}
+
+.portfolio-section .project-card .project-links {
+    margin-top: 6px;
+    display: flex;
+    gap: 12px;
+}

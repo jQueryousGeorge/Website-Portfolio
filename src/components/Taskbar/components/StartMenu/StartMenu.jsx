@@ -3,6 +3,8 @@ import './StartMenu.scss';
 import AboutMe from '../../../portfolio_sections/AboutMe';
 import Projects from '../../../portfolio_sections/Projects';
 import Contact from '../../../portfolio_sections/Contact';
+import Skills from '../../../portfolio_sections/Skills';
+import { PROFILE_LINKS } from '../../../../config/profile';
 import InternetExplorer from '../../../apps/InternetExplorer/InternetExplorer';
 import windowsExplorerIcon from '../../../../assets/icons/windows_explorer.ico';
 import ieIcon from '../../../../assets/icons/internet_explorer.ico';
@@ -49,16 +51,16 @@ const StartMenu = ({ isOpen, onClose, onOpenWindow }) => {
                 
             ]
         },
-        {
+        // Documents only shows once a resume PDF is set in src/config/profile.js
+        ...(PROFILE_LINKS.resume ? [{
             id: 'documents',
             label: 'Documents',
             icon: <img src={documentsFolderIcon} alt="Documents" />,
             hasSubmenu: true,
             submenu: [
-                { id: 'resume', label: 'Resume.doc', icon: <img src={textDocumentIcon} alt="Documents" /> },
-                { id: 'cover-letter', label: 'Cover Letter.doc', icon: <img src={textDocumentIcon} alt="Documents" /> }
+                { id: 'resume', label: 'Resume.doc', icon: <img src={textDocumentIcon} alt="Resume" /> }
             ]
-        },
+        }] : []),
         {
             id: 'settings',
             label: 'Settings',
@@ -117,6 +119,13 @@ const StartMenu = ({ isOpen, onClose, onOpenWindow }) => {
                 alert('It is now safe to turn off your computer.');
                 // Could add a fun shutdown animation here
             }
+            onClose();
+            return;
+        }
+
+        // Resume opens the PDF in a new tab
+        if (item.id === 'resume') {
+            window.open(PROFILE_LINKS.resume, '_blank', 'noopener,noreferrer');
             onClose();
             return;
         }
@@ -282,11 +291,11 @@ const StartMenu = ({ isOpen, onClose, onOpenWindow }) => {
             onOpenWindow({
                 id: 'skillsWindow',
                 title: 'Skills',
-                contentType: 'text',
-                content: 'Skills and Technologies:\n\n• JavaScript / TypeScript\n• React / Redux\n• Node.js\n• HTML5 / CSS3 / SASS\n• Git / GitHub\n• And more...',
-                defaultPosition: { x: 300, y: 250 },
-                width: 400,
-                height: 350
+                contentType: 'component',
+                contentComponent: Skills,
+                defaultPosition: { x: 260, y: 120 },
+                width: 520,
+                height: 420
             });
             onClose();
             return;

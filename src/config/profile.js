@@ -1,6 +1,19 @@
-// Links shown in the Contact Me window. A link left as '' is hidden, so the site
-// never shows a recruiter a placeholder URL.
+// Personal details shown across the site. A link left as '' is hidden, so the
+// site never shows a recruiter a placeholder.
+export const PROFILE = {
+    name: 'Tyler Skidmore',
+    headline: 'Full-Stack Developer',
+    location: 'Lexington, KY',
+    openTo: 'Full-stack or cloud roles, remote or hybrid near Lexington',
+    // Photo for the About Me window. Put the image in public/assets/images/
+    // and set this to its path, e.g. '/assets/images/headshot.jpg'.
+    photo: ''
+};
+
 export const PROFILE_LINKS = {
     github: 'https://github.com/jQueryousGeorge',
-    linkedin: '' // TODO(Tyler): paste your LinkedIn profile URL here
+    linkedin: 'https://www.linkedin.com/in/t-skidmore',
+    // Resume PDF opened from Start > Documents > Resume.doc. Put the PDF in
+    // public/assets/ and set this to its path, e.g. '/assets/Tyler-Skidmore-Resume.pdf'.
+    resume: ''
 };
