@@ -7,7 +7,7 @@ export const PROFILE = {
     openTo: 'Full-stack or cloud roles, remote or hybrid near Lexington',
     // Photo for the About Me window. Put the image in public/assets/images/
     // and set this to its path, e.g. '/assets/images/headshot.jpg'.
-    photo: ''
+    photo: '/assets/images/headshot.jpg'
 };
 
 export const PROFILE_LINKS = {
@@ -15,5 +15,5 @@ export const PROFILE_LINKS = {
     linkedin: 'https://www.linkedin.com/in/t-skidmore',
     // Resume PDF opened from Start > Documents > Resume.doc. Put the PDF in
     // public/assets/ and set this to its path, e.g. '/assets/Tyler-Skidmore-Resume.pdf'.
-    resume: ''
+    resume: '/assets/Tyler-Skidmore-Resume.pdf'
 };

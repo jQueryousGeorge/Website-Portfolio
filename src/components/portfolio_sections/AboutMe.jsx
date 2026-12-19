@@ -54,8 +54,7 @@ const AboutMe = () => {
                 As of December 2026, I am currently studying cloud solutions architecture, AWS
                 specifically (SAA-C03). I really enjoy this line of work as well as machine
                 learning, DevOps, and agentic workflows. Therefore, I would like to see myself in
-                one of these types of roles in the next 1 - 2 years - either at AWS, Microsoft, or
-                Oracle.
+                one of these types of roles in the next 1 - 2 years.
             </p>
 
             <h3>Outside of work</h3>

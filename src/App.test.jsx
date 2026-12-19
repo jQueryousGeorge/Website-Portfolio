@@ -10,6 +10,15 @@ describe('App', () => {
     expect(screen.getByRole('heading', { name: 'Tyler Skidmore' })).toBeInTheDocument();
   });
 
+  test('About Me shows the headshot', () => {
+    render(<App />);
+    fireEvent.doubleClick(screen.getByRole('button', { name: 'About Me' }));
+    expect(screen.getByRole('img', { name: 'Tyler Skidmore' })).toHaveAttribute(
+      'src',
+      '/assets/images/headshot.jpg'
+    );
+  });
+
   test('opens Projects with both project cards', () => {
     render(<App />);
     fireEvent.doubleClick(screen.getByRole('button', { name: 'Projects' }));
