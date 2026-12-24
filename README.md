@@ -7,7 +7,8 @@ A personal portfolio site styled as a Windows 95 desktop. Visitors open "About M
 ## Features
 
 - Draggable, minimizable and maximizable windows with a working taskbar, Start menu and system tray clock
-- Built-in apps: Notepad, Calculator, Windows Explorer, Internet Explorer (sandboxed iframe) and a Run dialog (try `winver` or `notepad.exe`)
+- Built-in apps: Notepad, Calculator, Windows Explorer, Internet Explorer (sandboxed iframe), Control Panel, Printers, Help and a Run dialog (try `winver`, `control` or `notepad`)
+- My Computer holds every program in one folder; the Run dialog only opens what is on its fixed command list (`src/config/runCommands.js`)
 - Contact form sent through Formspree, with input validation, length limits and a honeypot field for bots
 - Phone-friendly: a single tap opens an icon, and windows open full-screen on small screens
 - Keyboard-friendly: desktop icons can be focused with Tab and opened with Enter
@@ -52,7 +53,11 @@ src/
     apps/               Notepad, Calculator, Explorer, IE, Run, etc.
     portfolio_sections/ About Me, Projects, Contact Me
   config/
-    desktopIcons.js     which icons appear on the desktop
+    apps.js             every program: window id, title, icon and size
+    appComponents.js    the React component for each program
+    runCommands.js      the fixed list of commands the Run dialog accepts
+    desktopColors.js    the desktop colours offered by Control Panel > Display
+    desktopIcons.js     the desktop icons, built from apps.js
     profile.js          GitHub and LinkedIn links
   utils/                window limit and device helpers
 ```

@@ -85,10 +85,11 @@
     box-shadow: 2px 2px 0 #000;
     padding: 10px;
     min-width: 300px;
+    max-width: calc(100% - 16px);
 }
 
 .modal.winver img { display: block; width: 100%; height: auto; image-rendering: pixelated; }
-.modal .modal-actions { margin-top: 10px; display: flex; justify-content: center; }
+.modal .modal-actions { margin-top: 10px; display: flex; justify-content: center; gap: 6px; }
 
 .modal.warning {
     display: grid;
@@ -97,12 +98,10 @@
     align-items: center;
 }
 
-.warning-icon {
-    width: 32px; height: 32px; display: flex; align-items: center; justify-content: center;
-    color: #c00; font-weight: bold; font-size: 18px;
-    border: 1px solid #000; background: #fff;
-}
+.modal.warning .modal-actions { grid-column: 1 / -1; }
 
-.warning-text { font-size: 12px; white-space: pre-line; }
+.warning-icon { width: 32px; height: 32px; image-rendering: pixelated; }
+
+.warning-text { font-size: 12px; white-space: pre-line; overflow-wrap: anywhere; }
 
 

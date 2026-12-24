@@ -43,4 +43,61 @@ describe('App', () => {
       'https://github.com/jQueryousGeorge'
     );
   });
+
+  test('Windows Explorer is on the Desktop', () => {
+    render(<App />);
+    fireEvent.doubleClick(screen.getByRole('button', { name: 'Windows Explorer' }));
+    expect(screen.getByText('C:\\Windows\\Users\\Tyler_Portfolio\\Desktop')).toBeInTheDocument();
+  });
+
+  test('My Computer holds every program', () => {
+    render(<App />);
+    fireEvent.doubleClick(screen.getByRole('button', { name: 'My Computer' }));
+    ['Skills', 'Control Panel', 'Printers', 'Calculator', 'Help'].forEach((name) => {
+      expect(screen.getByRole('button', { name })).toBeInTheDocument();
+    });
+    fireEvent.doubleClick(screen.getByRole('button', { name: 'Control Panel' }));
+    expect(screen.getByRole('button', { name: 'Date/Time' })).toBeInTheDocument();
+  });
+
+  test('Recycle Bin lists its built-in files', () => {
+    render(<App />);
+    fireEvent.doubleClick(screen.getByRole('button', { name: 'Recycle Bin' }));
+    expect(screen.getByText('Tyler-Resume-Final-4.doc')).toBeInTheDocument();
+    expect(screen.getByText('13 object(s)')).toBeInTheDocument();
+  });
+
+  test('Start > Run > winver shows the About Windows image', () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole('button', { name: 'Start' }));
+    fireEvent.click(screen.getByText('Run...'));
+    const input = screen.getByLabelText('Open:');
+    fireEvent.change(input, { target: { value: 'winver' } });
+    fireEvent.keyDown(input, { key: 'Enter' });
+    expect(screen.getByRole('img', { name: 'About Windows 95' })).toBeInTheDocument();
+  });
+
+  test('the commands file opens read-only in Notepad', () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole('button', { name: 'Start' }));
+    fireEvent.click(screen.getByText('Run...'));
+    const input = screen.getByLabelText('Open:');
+    fireEvent.change(input, { target: { value: 'commands' } });
+    fireEvent.keyDown(input, { key: 'Enter' });
+    const file = screen.getByRole('textbox', { name: 'commands-for-run-program.txt' });
+    expect(file).toHaveAttribute('readonly');
+    expect(file.value).toContain('winver');
+    expect(file.value).toContain('control');
+  });
+
+  test('Control Panel > Display changes the desktop colour to a listed colour', () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole('button', { name: 'Start' }));
+    fireEvent.mouseEnter(screen.getByText('Settings'));
+    fireEvent.click(screen.getByText('Control Panel'));
+    fireEvent.doubleClick(screen.getByRole('button', { name: 'Display' }));
+    fireEvent.click(screen.getByRole('option', { name: 'Navy' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Apply' }));
+    expect(document.documentElement.style.getPropertyValue('--desktop-bg')).toBe('#000080');
+  });
 });

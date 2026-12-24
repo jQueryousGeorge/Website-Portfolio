@@ -4,10 +4,10 @@ import StartButton from "./components/StartButton/StartButton";
 import StartMenu from "./components/StartMenu/StartMenu";
 import SystemTray from "./components/SystemTray/SystemTray";
 import wmvIcon from '../../assets/icons/windows_media_viewer.ico';
-import ieIcon from '../../assets/icons/internet_explorer.ico';
-import windowsExplorerIcon from '../../assets/icons/windows_explorer.ico';
-import InternetExplorer from '../apps/InternetExplorer/InternetExplorer';
-import WindowsExplorer from '../apps/WindowsExplorer/WindowsExplorer';
+import { APPS, appWindow } from '../../config/apps';
+
+const ieIcon = APPS.internetExplorer.icon;
+const windowsExplorerIcon = APPS.windowsExplorer.icon;
 
 const Taskbar = ({ openWindows = {}, onOpenWindow, onWindowFocus, onMinimizeWindow, onCloseWindow, activeWindowId }) => {
     const [startMenuOpen, setStartMenuOpen] = useState(false);
@@ -137,31 +137,8 @@ const Taskbar = ({ openWindows = {}, onOpenWindow, onWindowFocus, onMinimizeWind
         }
     }, [contextMenu.visible, focusedIndex]);
 
-    const openPinnedIE = () => {
-        onOpenWindow({
-            id: 'internetExplorerWindow',
-            title: 'Internet Explorer',
-            icon: ieIcon,
-            contentType: 'component',
-            contentComponent: InternetExplorer,
-            defaultPosition: { x: 80, y: 80 },
-            width: 800,
-            height: 600
-        });
-    };
-
-    const openPinnedExplorer = () => {
-        onOpenWindow({
-            id: 'windowsExplorerWindow',
-            title: 'Windows Explorer',
-            icon: windowsExplorerIcon,
-            contentType: 'component',
-            contentComponent: WindowsExplorer,
-            defaultPosition: { x: 120, y: 120 },
-            width: 680,
-            height: 480
-        });
-    };
+    const openPinnedIE = () => onOpenWindow(appWindow('internetExplorer'));
+    const openPinnedExplorer = () => onOpenWindow(appWindow('windowsExplorer'));
 
     return (
         <>

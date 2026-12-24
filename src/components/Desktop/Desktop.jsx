@@ -3,21 +3,12 @@ import './Desktop.scss';
 import DesktopIcon from './components/DesktopIcon/DesktopIcon';
 import Window from '../Window/Window';
 import { initialDesktopIcons } from '../../config/desktopIcons.js';
+import { appWindow } from '../../config/apps';
 
 
 const Desktop = ({ openWindows, onOpenWindow, onCloseWindow, onWindowFocus, onMinimizeWindow, activeWindowId }) => {
     const handleIconDoubleClick = (icon) => {
-        onOpenWindow({
-            id: icon.windowId,
-            title: icon.label,
-            icon: icon.image,
-            contentType: icon.contentType,
-            content: icon.content,
-            contentComponent: icon.contentComponent,
-            defaultPosition: icon.defaultPosition,
-            width: icon.width || 400,
-            height: icon.height || 300
-        });
+        onOpenWindow(appWindow(icon.appId));
     };
 
     return (
@@ -29,7 +20,6 @@ const Desktop = ({ openWindows, onOpenWindow, onCloseWindow, onWindowFocus, onMi
                         label={icon.label}
                         imgSrc={icon.image}
                         onDoubleClick={() => handleIconDoubleClick(icon)}
-                        className={icon.id === 'apps-folder' ? 'desktop-icon--large' : ''}
                     />    
                 ))}
             </div>

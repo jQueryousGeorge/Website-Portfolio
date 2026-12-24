@@ -1,13 +1,16 @@
 import React, { useState, useRef } from 'react';
 import './Notepad.scss';
 
-const Notepad = () => {
-    const [text, setText] = useState('');
+// initialText, fileName and readOnly let Notepad show a built-in file (for
+// example commands-for-run-program.txt). With no props it is a blank notepad.
+const Notepad = ({ initialText = '', fileName = 'untitled.txt', readOnly = false }) => {
+    const [text, setText] = useState(initialText);
     const [isMenuOpen, setIsMenuOpen] = useState(false);
     const textareaRef = useRef(null);
 
     // Handle text change
     const handleTextChange = (e) => {
+        if (readOnly) return;
         setText(e.target.value);
     };
 
@@ -17,7 +20,7 @@ const Notepad = () => {
         const url = URL.createObjectURL(blob);
         const link = document.createElement('a');
         link.href = url;
-        link.download = 'untitled.txt';
+        link.download = fileName;
         document.body.appendChild(link);
         link.click();
         document.body.removeChild(link);
@@ -69,12 +72,15 @@ const Notepad = () => {
                 className="notepad-textarea"
                 value={text}
                 onChange={handleTextChange}
-                placeholder="Type your text here..."
+                readOnly={readOnly}
+                aria-label={fileName}
+                placeholder={readOnly ? '' : 'Type your text here...'}
                 spellCheck={false}
             />
 
             {/* Status Bar */}
             <div className="notepad-status-bar">
+                {readOnly && <span>Read-only</span>}
                 <span>Ln {lineCount}, Ch {charCount}</span>
             </div>
         </div>

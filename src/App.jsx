@@ -3,6 +3,7 @@ import './App.css';
 import Desktop from './components/Desktop/Desktop';
 import Taskbar from './components/Taskbar/Taskbar';
 import { canOpenWindow, MAX_WINDOWS } from './utils/windowLimit';
+import { getAppComponent } from './config/appComponents';
 
 function App() {
   // Window management state - simplified structure
@@ -12,6 +13,8 @@ function App() {
 
   // Open a new window or focus an existing one
   const handleOpenWindow = useCallback((windowData) => {
+    // Ignore a request for an app that is not in the app list
+    if (!windowData || !windowData.id) return;
     // Prevent DoS by limiting the number of open windows
     if (!canOpenWindow(openWindows, windowData.id, MAX_WINDOWS)) {
       alert('Maximum number of windows reached');
@@ -41,7 +44,8 @@ function App() {
           icon: windowData.icon, // optional per-window icon
           contentType: windowData.contentType,
           content: windowData.content,
-          contentComponent: windowData.contentComponent,
+          // Apps from the app list are looked up by id (see config/apps.js)
+          contentComponent: windowData.contentComponent || getAppComponent(windowData.appId),
           position: windowData.defaultPosition || { x: 100, y: 100 },
           width: windowData.width || 400,
           height: windowData.height || 300,
@@ -62,12 +66,15 @@ function App() {
       return newWindows;
     });
     
-    // If we're closing the active window, set a new active window
-    if (activeWindowId === windowId) {
+    // If we're closing the active window, set a new active window. Reading the
+    // latest value here means a window that opens another and then closes itself
+    // (the Run box) leaves the newly opened window active.
+    setActiveWindowId(current => {
+      if (current !== windowId) return current;
       const remainingWindowIds = Object.keys(openWindows).filter(id => id !== windowId);
-      setActiveWindowId(remainingWindowIds.length > 0 ? remainingWindowIds[remainingWindowIds.length - 1] : null);
-    }
-  }, [activeWindowId, openWindows]);
+      return remainingWindowIds.length > 0 ? remainingWindowIds[remainingWindowIds.length - 1] : null;
+    });
+  }, [openWindows]);
 
   // Focus a window (bring to front)
   const handleWindowFocus = useCallback((windowId) => {

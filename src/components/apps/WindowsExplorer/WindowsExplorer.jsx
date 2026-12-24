@@ -1,105 +1,89 @@
 import React, { useMemo, useState } from 'react';
 import './WindowsExplorer.scss';
-import { isTouchDevice } from '../../../utils/device';
-import folderIcon from '../../../assets/icons/my_computer.ico'; // temporary folder-like icon
-import { initialDesktopIcons } from '../../../config/desktopIcons';
+import FolderView from '../FolderView/FolderView';
+import folderIcon from '../../../assets/icons/folder.ico';
+import textDocumentIcon from '../../../assets/icons/text_document.ico';
+import { APPS, DESKTOP_APP_IDS, RUN_COMMANDS_FILE_NAME, appLabel, appWindow } from '../../../config/apps';
 
 const ROOT_LABEL = 'C:\\Windows\\Users\\Tyler_Portfolio\\Desktop';
 
-// Build a simple virtual Desktop tree from existing desktop icons as shortcuts
-function useDesktopTree() {
-    return useMemo(() => {
-        const shortcuts = initialDesktopIcons.map(icon => ({
-            id: icon.id,
-            type: 'shortcut',
-            name: icon.label,
-            targetWindowId: icon.windowId,
-            targetIcon: icon.image,
-            width: icon.width,
-            height: icon.height,
-            defaultPosition: icon.defaultPosition,
-            contentType: icon.contentType,
-            content: icon.content,
-            contentComponent: icon.contentComponent
-        }));
-
-        return {
+// The whole "file system" Windows Explorer can show. It is a fixed list written
+// here in the code: nothing is read from a disk or a server, visitors cannot
+// type a path, and every entry opens a program from config/apps.js.
+export const EXPLORER_TREE = {
+    id: 'desktop',
+    type: 'folder',
+    name: 'Desktop',
+    children: [
+        ...DESKTOP_APP_IDS.map((appId) => ({
+            id: appId,
+            type: 'app',
+            name: appLabel(appId),
+            icon: APPS[appId].icon,
+            appId
+        })),
+        {
+            id: 'computer-files',
             type: 'folder',
-            name: 'Desktop',
-            children: shortcuts
-        };
-    }, []);
+            name: 'Computer Files',
+            children: [
+                {
+                    id: 'run-commands-file',
+                    type: 'app',
+                    name: RUN_COMMANDS_FILE_NAME,
+                    icon: textDocumentIcon,
+                    appId: 'runCommandsFile'
+                }
+            ]
+        }
+    ]
+};
+
+// Walks the tree along a list of folder ids. Returns the list of folders
+// visited, starting with the root. An id that does not match a folder stops the
+// walk, so a bad path can only ever land on a real folder.
+export function resolveFolders(path) {
+    const folders = [EXPLORER_TREE];
+    for (const folderId of path) {
+        const current = folders[folders.length - 1];
+        const next = current.children.find((child) => child.type === 'folder' && child.id === folderId);
+        if (!next) break;
+        folders.push(next);
+    }
+    return folders;
 }
 
 const WindowsExplorer = ({ onOpenWindow }) => {
-    const root = useDesktopTree();
-    const [path, setPath] = useState([]); // array of folder names beneath Desktop (we only have root for now)
+    const [path, setPath] = useState([]); // folder ids beneath Desktop
 
-    const currentFolder = root; // only root exists for now
+    const folders = useMemo(() => resolveFolders(path), [path]);
+    const currentFolder = folders[folders.length - 1];
+    const pathString = [ROOT_LABEL, ...folders.slice(1).map((folder) => folder.name)].join('\\');
 
-    const pathString = useMemo(() => {
-        const suffix = path.length ? '\\' + path.join('\\') : '';
-        return `${ROOT_LABEL}${suffix}`;
-    }, [path]);
-
-    const handleOpen = (entry) => {
-        if (entry.type === 'folder') {
-            setPath(prev => [...prev, entry.name]);
-            return;
+    const items = currentFolder.children.map((entry) => ({
+        id: entry.id,
+        label: entry.name,
+        icon: entry.type === 'folder' ? folderIcon : entry.icon,
+        onOpen: () => {
+            if (entry.type === 'folder') {
+                setPath([...folders.slice(1).map((folder) => folder.id), entry.id]);
+            } else if (onOpenWindow) {
+                onOpenWindow(appWindow(entry.appId));
+            }
         }
-        if (entry.type === 'shortcut' && onOpenWindow) {
-            onOpenWindow({
-                id: entry.targetWindowId,
-                title: entry.name,
-                icon: entry.targetIcon,
-                contentType: entry.contentType,
-                content: entry.content,
-                contentComponent: entry.contentComponent,
-                defaultPosition: entry.defaultPosition,
-                width: entry.width,
-                height: entry.height
-            });
-        }
-    };
+    }));
 
-    const goUp = () => {
-        setPath(prev => prev.length ? prev.slice(0, -1) : prev);
-    };
+    const goUp = () => setPath(folders.slice(1, -1).map((folder) => folder.id));
 
     return (
         <div className="explorer-container">
             <div className="explorer-toolbar">
-                <button className="win95-button" onClick={goUp} disabled={path.length === 0}>Up</button>
+                <button className="win95-button" onClick={goUp} disabled={folders.length === 1}>Up</button>
                 <div className="explorer-path">{pathString}</div>
             </div>
-
-            <div className="explorer-list">
-                {currentFolder.children.map((entry) => (
-                    <div
-                        key={entry.id || entry.name}
-                        className="explorer-item"
-                        role="button"
-                        tabIndex={0}
-                        onClick={() => { if (isTouchDevice()) handleOpen(entry); }}
-                        onDoubleClick={() => handleOpen(entry)}
-                        onKeyDown={(e) => { if (e.key === 'Enter') handleOpen(entry); }}
-                        title={entry.name}
-                    >
-                        <div className="icon-wrap">
-                            {entry.type === 'folder' ? (
-                                <img src={folderIcon} alt="folder" />
-                            ) : (
-                                entry.targetIcon ? <img src={entry.targetIcon} alt="icon" /> : <span>📄</span>
-                            )}
-                        </div>
-                        <div className="item-label">{entry.name}</div>
-                    </div>
-                ))}
-            </div>
+            <FolderView items={items} />
         </div>
     );
 };
 
 export default WindowsExplorer;
-
-
