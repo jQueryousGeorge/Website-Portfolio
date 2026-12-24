@@ -4,7 +4,7 @@
 import React from 'react';
 import AboutMe from '../components/portfolio_sections/AboutMe';
 import Projects from '../components/portfolio_sections/Projects';
-import Contact from '../components/portfolio_sections/Contact';
+import Exchange from '../components/apps/Exchange/Exchange';
 import Skills from '../components/portfolio_sections/Skills';
 import MyComputer from '../components/apps/MyComputer/MyComputer';
 import AppsFolder from '../components/apps/AppsFolder/AppsFolder';
@@ -13,6 +13,9 @@ import ControlPanel from '../components/apps/ControlPanel/ControlPanel';
 import DisplayProperties from '../components/apps/ControlPanel/DisplayProperties';
 import SystemProperties from '../components/apps/ControlPanel/SystemProperties';
 import DateTime from '../components/apps/ControlPanel/DateTime';
+import Sounds from '../components/apps/ControlPanel/Sounds';
+import WordPad from '../components/apps/WordPad/WordPad';
+import Welcome from '../components/apps/Welcome/Welcome';
 import Printers from '../components/apps/Printers/Printers';
 import Notepad from '../components/apps/Notepad/Notepad';
 import Calculator from '../components/apps/Calculator/Calculator';
@@ -37,7 +40,8 @@ const RunCommandsFile = () => (
 export const APP_COMPONENTS = {
     aboutMe: AboutMe,
     projects: Projects,
-    contact: Contact,
+    // Contact Me opens inside a Microsoft Exchange style frame
+    contact: Exchange,
     skills: Skills,
     myComputer: MyComputer,
     appsFolder: AppsFolder,
@@ -45,18 +49,21 @@ export const APP_COMPONENTS = {
     controlPanel: ControlPanel,
     printers: Printers,
     notepad: Notepad,
+    wordpad: WordPad,
     calculator: Calculator,
     windowsExplorer: WindowsExplorer,
     internetExplorer: InternetExplorer,
     run: Run,
     help: Help,
+    welcome: Welcome,
     solitaire: SolitaireInfo,
     minesweeper: MinesweeperInfo,
     winver: WinverViewer,
     runCommandsFile: RunCommandsFile,
     displayProperties: DisplayProperties,
     systemProperties: SystemProperties,
-    dateTime: DateTime
+    dateTime: DateTime,
+    sounds: Sounds
 };
 
 // The component for an app id, or undefined for an id that is not in the list.

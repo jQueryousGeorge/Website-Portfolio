@@ -1,91 +1,39 @@
-import React, { useState, useRef } from 'react';
+import React, { useState } from 'react';
 import './Notepad.scss';
+import MenuBar from '../shared/MenuBar';
+import { downloadTextFile } from '../../../utils/download';
+import { NO_AUTOFILL } from '../../../config/legal';
 
 // initialText, fileName and readOnly let Notepad show a built-in file (for
 // example commands-for-run-program.txt). With no props it is a blank notepad.
+//
+// File > Save As... is the only menu that does something: it saves what was
+// typed as a .txt file on the visitor's own device. Edit, Search and Help are
+// drawn to match Windows 95 Notepad.
 const Notepad = ({ initialText = '', fileName = 'untitled.txt', readOnly = false }) => {
     const [text, setText] = useState(initialText);
-    const [isMenuOpen, setIsMenuOpen] = useState(false);
-    const textareaRef = useRef(null);
 
-    // Handle text change
-    const handleTextChange = (e) => {
-        if (readOnly) return;
-        setText(e.target.value);
-    };
-
-    // Save file as .txt
-    const handleSave = () => {
-        const blob = new Blob([text], { type: 'text/plain' });
-        const url = URL.createObjectURL(blob);
-        const link = document.createElement('a');
-        link.href = url;
-        link.download = fileName;
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
-        URL.revokeObjectURL(url);
-        setIsMenuOpen(false);
-    };
-
-    // Toggle menu
-    const toggleMenu = () => {
-        setIsMenuOpen(!isMenuOpen);
-    };
-
-    // Close menu when clicking outside
-    const handleMenuBlur = () => {
-        setTimeout(() => setIsMenuOpen(false), 200);
-    };
-
-    // Get text statistics
-    const lineCount = text.split('\n').length;
-    const charCount = text.length;
+    const menus = [
+        { label: 'File', items: [{ label: 'Save As...', onClick: () => downloadTextFile(text, fileName) }] },
+        'Edit',
+        'Search',
+        'Help'
+    ];
 
     return (
         <div className="notepad-container">
-            {/* Menu Bar */}
-            <div className="notepad-menu-bar">
-                <div className="menu-item" onBlur={handleMenuBlur}>
-                    <button 
-                        className="menu-button" 
-                        onClick={toggleMenu}
-                    >
-                        Save...
-                    </button>
-                    {isMenuOpen && (
-                        <div className="menu-dropdown">
-                            <button 
-                                className="menu-dropdown-item" 
-                                onClick={handleSave}
-                            >
-                                Save As...
-                            </button>
-                        </div>
-                    )}
-                </div>
-            </div>
-
-            {/* Text Area */}
+            <MenuBar menus={menus} />
             <textarea
-                ref={textareaRef}
                 className="notepad-textarea"
                 value={text}
-                onChange={handleTextChange}
+                onChange={(e) => { if (!readOnly) setText(e.target.value); }}
                 readOnly={readOnly}
                 aria-label={fileName}
-                placeholder={readOnly ? '' : 'Type your text here...'}
-                spellCheck={false}
+                wrap="off"
+                {...NO_AUTOFILL}
             />
-
-            {/* Status Bar */}
-            <div className="notepad-status-bar">
-                {readOnly && <span>Read-only</span>}
-                <span>Ln {lineCount}, Ch {charCount}</span>
-            </div>
         </div>
     );
 };
 
 export default Notepad;
-

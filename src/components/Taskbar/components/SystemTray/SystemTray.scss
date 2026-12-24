@@ -7,31 +7,19 @@
     height: 100%;
 }
 
-.tray-icon {
-    width: 16px;
-    height: 16px;
-    image-rendering: pixelated;
-    margin-right: 4px;
-    object-fit: contain;
-}
-
-.tray-gif {
-    width: 50px;
-    height: 22px;
-    image-rendering: pixelated;
-    margin-right: 6px;
-    padding: 0 4px;
-    box-sizing: border-box;
-}
-
 .tray-clock {
     font-family: "MS Sans Serif", sans-serif;
     font-size: 11px;
-    padding: 0 6px;
-    height: 20px;
+    color: #000;
+    // A sunken box holding only the time, as on the Windows 95 Taskbar
+    min-width: 58px;
+    padding: 0 9px;
+    height: 22px;
     line-height: 20px;
+    text-align: center;
+    white-space: nowrap;
+    box-sizing: border-box;
     border: 1px solid;
     border-color: vars.$button-shadow vars.$button-highlight vars.$button-highlight vars.$button-shadow;
-    box-shadow: inset 1px 1px vars.$button-dark-shadow;
-    margin-left: 6px;
+    margin-left: 4px;
 }

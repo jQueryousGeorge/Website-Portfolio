@@ -9,7 +9,7 @@ import { APPS, appWindow } from '../../config/apps';
 const ieIcon = APPS.internetExplorer.icon;
 const windowsExplorerIcon = APPS.windowsExplorer.icon;
 
-const Taskbar = ({ openWindows = {}, onOpenWindow, onWindowFocus, onMinimizeWindow, onCloseWindow, activeWindowId }) => {
+const Taskbar = ({ openWindows = {}, onOpenWindow, onWindowFocus, onMinimizeWindow, onCloseWindow, onShutDown, activeWindowId }) => {
     const [startMenuOpen, setStartMenuOpen] = useState(false);
     const [contextMenu, setContextMenu] = useState({ visible: false, x: 0, y: 0, windowId: null, anchor: null, arrowOffset: 0 });
     const menuRef = useRef(null);
@@ -145,6 +145,7 @@ const Taskbar = ({ openWindows = {}, onOpenWindow, onWindowFocus, onMinimizeWind
             <StartMenu 
                 isOpen={startMenuOpen}
                 onClose={() => setStartMenuOpen(false)}
+                onShutDown={onShutDown}
                 onOpenWindow={(windowData) => {
                     onOpenWindow(windowData);
                     setStartMenuOpen(false);
@@ -175,7 +176,7 @@ const Taskbar = ({ openWindows = {}, onOpenWindow, onWindowFocus, onMinimizeWind
                             title={window.title}
                         >
                             <span className="window-icon">
-                                {window.icon ? <img src={window.icon} alt="icon" /> : window.title?.startsWith('WMV') ? <img src={wmvIcon} alt="WMV" /> : '📄'}
+                                {(window.smallIcon || window.icon) ? <img src={window.smallIcon || window.icon} alt="" /> : window.title?.startsWith('WMV') ? <img src={wmvIcon} alt="WMV" /> : '📄'}
                             </span>
                             <span className="window-title">{window.title}</span>
                         </button>

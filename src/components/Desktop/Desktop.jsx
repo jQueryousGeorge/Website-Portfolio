@@ -31,6 +31,7 @@ const Desktop = ({ openWindows, onOpenWindow, onCloseWindow, onWindowFocus, onMi
                         isActive={activeWindowId === id}
                         isMinimized={window.isMinimized}
                         title={window.title}
+                        icon={window.noTitleIcon ? null : (window.smallIcon || window.icon)}
                         onClose={() => onCloseWindow(id)}
                         onFocus={() => onWindowFocus(id)}
                         onMinimize={() => onMinimizeWindow(id, !window.isMinimized)}

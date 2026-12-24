@@ -8,6 +8,7 @@ const CONTROL_PANEL_ITEMS = [
     { id: 'display', label: 'Display', appId: 'displayProperties' },
     { id: 'system', label: 'System', appId: 'systemProperties' },
     { id: 'date-time', label: 'Date/Time', appId: 'dateTime' },
+    { id: 'sounds', label: 'Sounds', appId: 'sounds' },
     { id: 'internet', label: 'Internet', appId: 'internetExplorer' },
     { id: 'mail', label: 'Mail', appId: 'contact' },
     { id: 'users', label: 'Users', appId: 'aboutMe' },

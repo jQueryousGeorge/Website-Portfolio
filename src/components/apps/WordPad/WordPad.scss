@@ -1,0 +1,248 @@
+.wordpad {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+    width: 100%;
+    background-color: #c0c0c0;
+    font-family: 'MS Sans Serif', Arial, sans-serif;
+    font-size: 11px;
+    color: #000;
+}
+
+// ---- Toolbars (for show) ----
+.wordpad-toolbar,
+.wordpad-format {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    flex-shrink: 0;
+    gap: 1px;
+    padding: 3px 2px;
+    border-top: 1px solid #ffffff;
+    box-shadow: 0 -1px 0 #808080;
+    margin-top: 1px;
+    user-select: none;
+}
+
+.wordpad-gap {
+    width: 6px;
+}
+
+.wordpad-tool {
+    width: 22px;
+    height: 21px;
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background-color: #c0c0c0;
+    border: 1px solid;
+    border-color: #ffffff #808080 #808080 #ffffff;
+    box-shadow: 1px 1px 0 #000;
+    position: relative;
+
+    &.pressed {
+        border-color: #808080 #ffffff #ffffff #808080;
+        box-shadow: none;
+        background-color: #dcdcdc;
+    }
+
+    &::before {
+        content: '';
+        display: block;
+    }
+}
+
+// Small drawn glyphs for the toolbar buttons
+.wordpad-tool--new::before {
+    width: 9px;
+    height: 12px;
+    background: #fff;
+    border: 1px solid #000;
+}
+
+.wordpad-tool--open::before {
+    width: 13px;
+    height: 9px;
+    background: #ffff00;
+    border: 1px solid #000;
+    border-radius: 1px 3px 0 0;
+}
+
+.wordpad-tool--save::before {
+    width: 12px;
+    height: 12px;
+    background: linear-gradient(#fff, #fff) 3px 0 / 6px 4px no-repeat, #000080;
+    border: 1px solid #000;
+}
+
+.wordpad-tool--print::before {
+    width: 13px;
+    height: 7px;
+    background: #c0c0c0;
+    border: 1px solid #000;
+    box-shadow: 0 -4px 0 -2px #fff, 0 -5px 0 -2px #000;
+}
+
+.wordpad-tool--find::before {
+    width: 7px;
+    height: 7px;
+    border: 2px solid #000;
+    border-radius: 50%;
+    box-shadow: 4px 4px 0 -2px #000;
+    transform: translate(-2px, -2px);
+}
+
+.wordpad-tool--cut::before {
+    width: 10px;
+    height: 12px;
+    background:
+        linear-gradient(45deg, transparent 45%, #000 45%, #000 55%, transparent 55%),
+        linear-gradient(-45deg, transparent 45%, #000 45%, #000 55%, transparent 55%);
+}
+
+.wordpad-tool--copy::before {
+    width: 8px;
+    height: 10px;
+    background: #fff;
+    border: 1px solid #000;
+    box-shadow: 3px 3px 0 -1px #fff, 3px 3px 0 0 #000;
+    transform: translate(-2px, -2px);
+}
+
+.wordpad-tool--paste::before {
+    width: 11px;
+    height: 13px;
+    background: linear-gradient(#fff, #fff) 3px 4px / 7px 8px no-repeat, #808000;
+    border: 1px solid #000;
+}
+
+.wordpad-letter {
+    font-family: 'Times New Roman', serif;
+    font-size: 14px;
+    line-height: 1;
+
+    &::before {
+        display: none;
+    }
+}
+
+.wordpad-letter--bold {
+    font-weight: bold;
+}
+
+.wordpad-letter--italic {
+    font-style: italic;
+    font-weight: bold;
+}
+
+.wordpad-letter--underline {
+    text-decoration: underline;
+    font-weight: bold;
+}
+
+.wordpad-align::before {
+    width: 12px;
+    height: 9px;
+    background: repeating-linear-gradient(#000 0 1px, transparent 1px 3px);
+}
+
+.wordpad-align--left::before {
+    clip-path: polygon(0 0, 100% 0, 100% 15%, 60% 15%, 60% 40%, 100% 40%, 100% 50%, 75% 50%, 75% 100%, 0 100%);
+}
+
+.wordpad-align--center::before {
+    clip-path: polygon(0 0, 100% 0, 100% 15%, 80% 15%, 80% 40%, 100% 40%, 100% 50%, 85% 50%, 85% 100%, 15% 100%, 15% 50%, 0 50%, 0 40%, 20% 40%, 20% 15%, 0 15%);
+}
+
+.wordpad-align--right::before {
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 25% 100%, 25% 50%, 0 50%, 0 40%, 40% 40%, 40% 15%, 0 15%);
+}
+
+// Drop-down boxes for font and size (for show)
+.wordpad-select {
+    display: inline-block;
+    height: 19px;
+    line-height: 15px;
+    box-sizing: border-box;
+    padding: 0 20px 0 3px;
+    background: #fff;
+    border: 2px solid;
+    border-color: #808080 #ffffff #ffffff #808080;
+    position: relative;
+    margin-right: 4px;
+
+    &::after {
+        content: '';
+        position: absolute;
+        top: 0;
+        right: 0;
+        width: 14px;
+        height: 100%;
+        background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='7' height='4'%3E%3Cpath d='M0 0h7L3.5 4z' fill='%23000'/%3E%3C/svg%3E") center / 7px 4px no-repeat, #c0c0c0;
+        box-shadow: inset 1px 1px 0 #ffffff, inset -1px -1px 0 #808080;
+    }
+}
+
+.wordpad-select--font {
+    width: 150px;
+}
+
+.wordpad-select--size {
+    width: 46px;
+}
+
+// ---- Ruler (for show) ----
+.wordpad-ruler {
+    display: flex;
+    flex-shrink: 0;
+    height: 16px;
+    margin: 2px 0;
+    padding-left: 10px;
+    overflow: hidden;
+    background:
+        repeating-linear-gradient(90deg, #000 0 1px, transparent 1px 12px) 10px 6px / 100% 3px no-repeat,
+        #ffffff;
+    border-top: 1px solid #808080;
+    border-bottom: 1px solid #808080;
+    font-size: 9px;
+    line-height: 14px;
+    user-select: none;
+}
+
+.wordpad-ruler-inch {
+    flex: 0 0 96px;
+    text-align: right;
+    background: linear-gradient(#fff, #fff) right center / 10px 100% no-repeat;
+}
+
+// ---- The page ----
+.wordpad-page {
+    flex: 1;
+    min-height: 0;
+    width: 100%;
+    box-sizing: border-box;
+    padding: 6px 10px;
+    border: 2px solid;
+    border-color: #808080 #ffffff #ffffff #808080;
+    box-shadow: inset 1px 1px 0 #000;
+    outline: none;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 13px;
+    line-height: 1.4;
+    resize: none;
+    background-color: #fff;
+    color: #000;
+    overflow-y: scroll;
+}
+
+.wordpad-status {
+    flex-shrink: 0;
+    margin-top: 3px;
+    // Leave room for the window's resize grip in the corner
+    margin-right: 12px;
+    padding: 2px 6px;
+    border: 1px solid;
+    border-color: #808080 #ffffff #ffffff #808080;
+}

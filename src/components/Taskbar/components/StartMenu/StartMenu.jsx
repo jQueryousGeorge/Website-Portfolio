@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import './StartMenu.scss';
 import { PROFILE_LINKS } from '../../../../config/profile';
-import { APPS, appWindow } from '../../../../config/apps';
+import { APPS, appLabel, appWindow } from '../../../../config/apps';
 import gamesIcon from '../../../../assets/icons/games.ico';
 import textDocumentIcon from '../../../../assets/icons/text_document.ico';
 import documentsFolderIcon from '../../../../assets/icons/documents_folder.ico';
@@ -9,6 +9,7 @@ import programsIcon from '../../../../assets/icons/programs.png';
 import settingsIcon from '../../../../assets/icons/settings.svg';
 import helpIcon from '../../../../assets/icons/help.png';
 import shutDownIcon from '../../../../assets/icons/shut_down.png';
+import findIcon from '../../../../assets/icons/win95/find_16.png';
 
 // A menu entry that opens one of the programs in config/apps.js.
 const appItem = (id, appId, label) => {
@@ -16,7 +17,7 @@ const appItem = (id, appId, label) => {
     return {
         id,
         appId,
-        label: label || app.title,
+        label: label || appLabel(appId),
         icon: app.icon ? <img src={app.icon} alt="" /> : (app.glyph || '📄')
     };
 };
@@ -29,9 +30,11 @@ const MENU_ITEMS = [
         hasSubmenu: true,
         submenu: [
             appItem('notepad', 'notepad'),
+            appItem('wordpad', 'wordpad'),
             appItem('internet-explorer', 'internetExplorer'),
             appItem('calculator', 'calculator'),
             appItem('explorer-shortcut', 'windowsExplorer'),
+            appItem('welcome', 'welcome'),
             {
                 id: 'games',
                 label: 'Games',
@@ -72,7 +75,7 @@ const MENU_ITEMS = [
     {
         id: 'find',
         label: 'Find',
-        icon: '🔍',
+        icon: <img src={findIcon} alt="" />,
         hasSubmenu: true,
         submenu: [
             appItem('find-files', 'windowsExplorer', 'Files or Folders...'),
@@ -85,7 +88,7 @@ const MENU_ITEMS = [
     { id: 'shutdown', label: 'Shut Down...', icon: <img src={shutDownIcon} alt="" /> }
 ];
 
-const StartMenu = ({ isOpen, onClose, onOpenWindow }) => {
+const StartMenu = ({ isOpen, onClose, onOpenWindow, onShutDown }) => {
     const [activeSubmenuByLevel, setActiveSubmenuByLevel] = useState({});
 
     // Forget which submenus were open whenever the menu closes, so it always
@@ -101,11 +104,10 @@ const StartMenu = ({ isOpen, onClose, onOpenWindow }) => {
             return;
         }
 
+        // Shut Down... opens the "Shut Down Windows" box (see App.jsx)
         if (item.id === 'shutdown') {
-            if (window.confirm('Are you sure you want to shut down Windows 95?')) {
-                alert('It is now safe to turn off your computer.');
-            }
             onClose();
+            if (onShutDown) onShutDown();
             return;
         }
 

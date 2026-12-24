@@ -58,9 +58,21 @@
 }
 
 .recycle-bin-status {
+    display: flex;
+    gap: 2px;
     margin-top: 4px;
-    padding: 2px 6px;
-    border: 1px solid;
-    border-color: #808080 #ffffff #ffffff #808080;
-    min-height: 18px;
+    // Leave room for the window's resize grip in the corner
+    padding-right: 12px;
+
+    span {
+        padding: 2px 6px;
+        border: 1px solid;
+        border-color: #808080 #ffffff #ffffff #808080;
+        min-height: 18px;
+        white-space: nowrap;
+    }
+}
+
+.recycle-bin-status-count {
+    flex: 1;
 }

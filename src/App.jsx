@@ -1,11 +1,35 @@
-import React, { useState, useCallback } from 'react';
+import React, { useState, useCallback, useEffect } from 'react';
 import './App.css';
 import Desktop from './components/Desktop/Desktop';
 import Taskbar from './components/Taskbar/Taskbar';
 import { canOpenWindow, MAX_WINDOWS } from './utils/windowLimit';
 import { getAppComponent } from './config/appComponents';
+import { appWindow } from './config/apps';
+import LogonScreen from './components/Session/LogonScreen';
+import ShutDownDialog from './components/Session/ShutDownDialog';
+import PowerScreen from './components/Session/PowerScreen';
+import MsDosPrompt from './components/Session/MsDosPrompt';
+import { playSound, stopSound } from './utils/sounds';
 
-function App() {
+// What the visitor is looking at:
+//   logon        - the "Welcome to Windows" box (the first thing on every visit)
+//   starting     - a short pause after OK while the startup sound begins
+//   desktop      - the Desktop and Taskbar
+//   shuttingDown - "Please wait while your computer shuts down."
+//   off          - "It's now safe to turn off your computer."
+//   restarting   - a black screen before the log on box returns
+//   dos          - MS-DOS mode
+// How long the timed phases last, in milliseconds.
+const PHASE_DELAYS = { starting: 1200, shuttingDown: 2600, restarting: 1500 };
+
+// Where each Shut Down choice goes once "shutting down" has been shown.
+const AFTER_SHUT_DOWN = { shutdown: 'off', restart: 'restarting', dos: 'dos' };
+
+function App({ initialPhase = 'logon' }) {
+  const [phase, setPhase] = useState(initialPhase);
+  const [afterShutDown, setAfterShutDown] = useState('off');
+  const [shutDownDialogOpen, setShutDownDialogOpen] = useState(false);
+
   // Window management state - simplified structure
   const [openWindows, setOpenWindows] = useState({});
   const [activeWindowId, setActiveWindowId] = useState(null);
@@ -42,6 +66,8 @@ function App() {
           id: windowData.id,
           title: windowData.title,
           icon: windowData.icon, // optional per-window icon
+          smallIcon: windowData.smallIcon, // optional 16px icon for the title bar
+          noTitleIcon: windowData.noTitleIcon,
           contentType: windowData.contentType,
           content: windowData.content,
           // Apps from the app list are looked up by id (see config/apps.js)
@@ -129,24 +155,95 @@ function App() {
     }
   }, [activeWindowId, openWindows, handleWindowFocus]);
 
+  // Move on from the timed phases. The timer is cleared if the phase changes
+  // first or the page is closed.
+  useEffect(() => {
+    let next = null;
+    if (phase === 'starting') next = 'desktop';
+    if (phase === 'shuttingDown') next = afterShutDown;
+    if (phase === 'restarting') next = 'logon';
+    if (!next) return undefined;
+
+    const timerId = setTimeout(() => setPhase(next), PHASE_DELAYS[phase]);
+    return () => clearTimeout(timerId);
+  }, [phase, afterShutDown]);
+
+  // Log on: no name or password is read. The click is what allows the browser
+  // to play the startup sound.
+  const handleSignIn = useCallback(() => {
+    playSound('startup');
+    setPhase('starting');
+  }, []);
+
+  const closeAllWindows = useCallback(() => {
+    setOpenWindows({});
+    setActiveWindowId(null);
+  }, []);
+
+  const closeShutDownDialog = useCallback(() => setShutDownDialogOpen(false), []);
+
+  // "Yes" in the Shut Down Windows box. An option that is not listed does nothing.
+  const handleShutDownChoice = useCallback((option) => {
+    setShutDownDialogOpen(false);
+
+    if (option === 'logoff') {
+      closeAllWindows();
+      stopSound();
+      setPhase('logon');
+      return;
+    }
+
+    if (!Object.prototype.hasOwnProperty.call(AFTER_SHUT_DOWN, option)) return;
+    closeAllWindows();
+    playSound('shutdown');
+    setAfterShutDown(AFTER_SHUT_DOWN[option]);
+    setPhase('shuttingDown');
+  }, [closeAllWindows]);
+
+  const handleShutDownHelp = useCallback(() => {
+    setShutDownDialogOpen(false);
+    handleOpenWindow(appWindow('help'));
+  }, [handleOpenWindow]);
+
+  const handlePowerOn = useCallback(() => setPhase('logon'), []);
+  const handleDosRestart = useCallback(() => setPhase('restarting'), []);
+
   return (
     <div className='App'>
-      <Desktop
-        openWindows={openWindows}
-        onOpenWindow={handleOpenWindow}
-        onCloseWindow={handleCloseWindow}
-        onWindowFocus={handleWindowFocus}
-        onMinimizeWindow={handleMinimizeWindow}
-        activeWindowId={activeWindowId}
-      />
-      <Taskbar 
-        openWindows={openWindows}
-        onOpenWindow={handleOpenWindow}
-        onWindowFocus={handleWindowFocus}
-        onMinimizeWindow={handleMinimizeWindow}
-        onCloseWindow={handleCloseWindow}
-        activeWindowId={activeWindowId}
-      />
+      {phase === 'desktop' && (
+        <>
+          <Desktop
+            openWindows={openWindows}
+            onOpenWindow={handleOpenWindow}
+            onCloseWindow={handleCloseWindow}
+            onWindowFocus={handleWindowFocus}
+            onMinimizeWindow={handleMinimizeWindow}
+            activeWindowId={activeWindowId}
+          />
+          <Taskbar
+            openWindows={openWindows}
+            onOpenWindow={handleOpenWindow}
+            onWindowFocus={handleWindowFocus}
+            onMinimizeWindow={handleMinimizeWindow}
+            onCloseWindow={handleCloseWindow}
+            onShutDown={() => setShutDownDialogOpen(true)}
+            activeWindowId={activeWindowId}
+          />
+          {shutDownDialogOpen && (
+            <ShutDownDialog
+              onChoose={handleShutDownChoice}
+              onCancel={closeShutDownDialog}
+              onHelp={handleShutDownHelp}
+            />
+          )}
+        </>
+      )}
+
+      {phase === 'logon' && <LogonScreen onSignIn={handleSignIn} />}
+      {phase === 'dos' && <MsDosPrompt onRestart={handleDosRestart} />}
+      {(phase === 'starting' || phase === 'shuttingDown' || phase === 'off' || phase === 'restarting') && (
+        <PowerScreen mode={phase} onPowerOn={handlePowerOn} />
+      )}
     </div>
   );
 };

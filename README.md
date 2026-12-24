@@ -7,9 +7,10 @@ A personal portfolio site styled as a Windows 95 desktop. Visitors open "About M
 ## Features
 
 - Draggable, minimizable and maximizable windows with a working taskbar, Start menu and system tray clock
-- Built-in apps: Notepad, Calculator, Windows Explorer, Internet Explorer (sandboxed iframe), Control Panel, Printers, Help and a Run dialog (try `winver`, `control` or `notepad`)
+- A "Welcome to Windows" log on box, a Shut Down box with all four Windows 95 choices (shut down, restart, MS-DOS mode, log on again) and the startup and shutdown sounds. The log on box is for show: nothing typed in it is read or saved
+- Built-in apps: Notepad, Text Editor (WordPad), Calculator, Windows Explorer, Internet Explorer (sandboxed iframe), Control Panel (including Sounds), Printers, Help, Welcome and a Run dialog (try `winver`, `control` or `notepad`)
 - My Computer holds every program in one folder; the Run dialog only opens what is on its fixed command list (`src/config/runCommands.js`)
-- Contact form sent through Formspree, with input validation, length limits and a honeypot field for bots
+- Contact Me opens in a Microsoft Exchange style window. The form is sent through Formspree, with input validation, length limits and a honeypot field for bots
 - Phone-friendly: a single tap opens an icon, and windows open full-screen on small screens
 - Keyboard-friendly: desktop icons can be focused with Tab and opened with Enter
 
@@ -50,6 +51,7 @@ src/
     Desktop/            desktop and its icons
     Window/             draggable window frame
     Taskbar/            Start button, Start menu, system tray
+    Session/            log on box, Shut Down box, shutdown screens, MS-DOS mode
     apps/               Notepad, Calculator, Explorer, IE, Run, etc.
     portfolio_sections/ About Me, Projects, Contact Me
   config/
@@ -59,5 +61,12 @@ src/
     desktopColors.js    the desktop colours offered by Control Panel > Display
     desktopIcons.js     the desktop icons, built from apps.js
     profile.js          GitHub and LinkedIn links
-  utils/                window limit and device helpers
+    legal.js            the acknowledgement text shown in Help and System
+  utils/                window limit, device, sound and download helpers
 ```
+
+## Acknowledgements
+
+This is a personal, non-commercial portfolio project made as a tribute to Windows 95. It is not affiliated with, sponsored by or endorsed by Microsoft.
+
+Microsoft, Windows and Windows 95, and the Windows 95 interface design, icons and sounds, are trademarks or property of Microsoft Corporation. The same notice is shown on the site under Start > Help > About this site and in Control Panel > System.

@@ -1,6 +1,8 @@
 import React, { useState, useRef, useEffect } from 'react';
 import './Run.scss';
 import errorIcon from '../../../assets/icons/shut_down.png';
+import runDialogIcon from '../../../assets/icons/win95/run_dialog.png';
+import { NO_AUTOFILL } from '../../../config/legal';
 import { RUN_COMMANDS_FILE_NAME, appWindow } from '../../../config/apps';
 import { PROFILE_LINKS } from '../../../config/profile';
 import { MAX_COMMAND_LENGTH, resolveRunCommand } from '../../../config/runCommands';
@@ -49,7 +51,10 @@ const Run = ({ onCloseWindow, onOpenWindow }) => {
 
     return (
         <div className="run-container">
-            <div className="run-title">Type the name of a program, folder, or document, and Windows will open it for you.</div>
+            <div className="run-intro">
+                <img className="run-icon" src={runDialogIcon} alt="" />
+                <div className="run-title">Type the name of a program, folder, or document, and Windows will open it for you.</div>
+            </div>
             <div className="run-row">
                 <label className="run-label" htmlFor="run-input">Open:</label>
                 <input
@@ -58,8 +63,7 @@ const Run = ({ onCloseWindow, onOpenWindow }) => {
                     className="run-input"
                     value={command}
                     maxLength={MAX_COMMAND_LENGTH}
-                    autoComplete="off"
-                    spellCheck={false}
+                    {...NO_AUTOFILL}
                     onChange={(e) => setCommand(e.target.value)}
                     onKeyDown={handleKeyDown}
                 />

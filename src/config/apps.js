@@ -20,59 +20,79 @@ import runIcon from '../assets/icons/run.ico';
 import solitaireIcon from '../assets/icons/solitaire.ico';
 import minesweeperIcon from '../assets/icons/minesweeper.ico';
 import wmvIcon from '../assets/icons/windows_media_viewer.ico';
-import textDocumentIcon from '../assets/icons/text_document.ico';
-import controlPanelIcon from '../assets/icons/control_panel.svg';
 import printersIcon from '../assets/icons/printers.webp';
 import helpTopicsIcon from '../assets/icons/help_topics.png';
-import displayIcon from '../assets/icons/display.svg';
-import dateTimeIcon from '../assets/icons/date_time.svg';
+import controlPanelIcon from '../assets/icons/win95/control_panel.png';
+import controlPanelIcon16 from '../assets/icons/win95/control_panel_16.png';
+import displayIcon from '../assets/icons/win95/display.png';
+import displayIcon16 from '../assets/icons/win95/display_16.png';
+import dateTimeIcon from '../assets/icons/win95/date_time.png';
+import dateTimeIcon16 from '../assets/icons/win95/date_time_16.png';
+import textFileIcon from '../assets/icons/win95/text_file.png';
+import recycleBinIcon16 from '../assets/icons/win95/recycle_bin_16.png';
+import notepadIcon16 from '../assets/icons/win95/notepad_16.png';
+import wordpadIcon from '../assets/icons/win95/wordpad.png';
+import wordpadIcon16 from '../assets/icons/win95/wordpad_16.png';
+import soundsIcon from '../assets/icons/win95/sounds.png';
+import soundsIcon16 from '../assets/icons/win95/sounds_16.png';
+import exchangeIcon16 from '../assets/icons/win95/exchange_16.png';
+import welcomeIcon from '../assets/icons/win95/bulb.png';
+
+// Exported so Windows Explorer can show the same text-file icon.
+export const TEXT_FILE_ICON = textFileIcon;
 
 export const RUN_COMMANDS_FILE_NAME = 'commands-for-run-program.txt';
 
+// Fields: `icon` is the 32px icon used on the Desktop and in folders. `smallIcon`
+// is an optional 16px version for the window's title bar and Taskbar button.
+// `noTitleIcon` marks dialog boxes, which have no title-bar icon in Windows 95.
 export const APPS = {
     // Portfolio sections
     aboutMe: { windowId: 'aboutMeWindow', title: 'About Me', icon: aboutMeIcon, width: 500, height: 400, defaultPosition: { x: 150, y: 100 } },
     projects: { windowId: 'projectsWindow', title: 'Projects', icon: projectsIcon, width: 600, height: 500, defaultPosition: { x: 200, y: 150 } },
-    contact: { windowId: 'contactWindow', title: 'Contact Me', icon: contactIcon, width: 500, height: 400, defaultPosition: { x: 250, y: 200 } },
+    contact: { windowId: 'contactWindow', title: 'Inbox - Microsoft Exchange', shortTitle: 'Contact Me', icon: contactIcon, smallIcon: exchangeIcon16, width: 680, height: 500, defaultPosition: { x: 180, y: 60 } },
     skills: { windowId: 'skillsWindow', title: 'Skills', icon: null, glyph: '🛠️', width: 520, height: 420, defaultPosition: { x: 260, y: 120 } },
 
     // Folders
     myComputer: { windowId: 'myComputerWindow', title: 'My Computer', icon: myComputerIcon, width: 560, height: 420, defaultPosition: { x: 100, y: 100 } },
     appsFolder: { windowId: 'appsFolderWindow', title: 'Apps', icon: folderIcon, width: 500, height: 400, defaultPosition: { x: 200, y: 120 } },
-    recycleBin: { windowId: 'recycleBinWindow', title: 'Recycle Bin', icon: recycleBinIcon, width: 700, height: 380, defaultPosition: { x: 140, y: 140 } },
-    controlPanel: { windowId: 'controlPanelWindow', title: 'Control Panel', icon: controlPanelIcon, width: 480, height: 340, defaultPosition: { x: 160, y: 110 } },
+    recycleBin: { windowId: 'recycleBinWindow', title: 'Recycle Bin', icon: recycleBinIcon, smallIcon: recycleBinIcon16, width: 700, height: 380, defaultPosition: { x: 140, y: 140 } },
+    controlPanel: { windowId: 'controlPanelWindow', title: 'Control Panel', icon: controlPanelIcon, smallIcon: controlPanelIcon16, width: 480, height: 360, defaultPosition: { x: 160, y: 110 } },
     printers: { windowId: 'printersWindow', title: 'Printers', icon: printersIcon, width: 400, height: 280, defaultPosition: { x: 220, y: 160 } },
 
     // Programs
-    notepad: { windowId: 'notepadWindow', title: 'Notepad', icon: notepadIcon, width: 600, height: 450, defaultPosition: { x: 100, y: 180 } },
+    notepad: { windowId: 'notepadWindow', title: 'Untitled - Notepad', shortTitle: 'Notepad', icon: notepadIcon, smallIcon: notepadIcon16, width: 600, height: 450, defaultPosition: { x: 100, y: 180 } },
+    wordpad: { windowId: 'wordpadWindow', title: 'Document - WordPad', shortTitle: 'Text Editor', icon: wordpadIcon, smallIcon: wordpadIcon16, width: 640, height: 460, defaultPosition: { x: 130, y: 70 } },
     calculator: { windowId: 'calculatorWindow', title: 'Calculator', icon: calculatorIcon, width: 320, height: 380, defaultPosition: { x: 120, y: 120 } },
     windowsExplorer: { windowId: 'windowsExplorerWindow', title: 'Windows Explorer', icon: windowsExplorerIcon, width: 680, height: 480, defaultPosition: { x: 200, y: 120 } },
     internetExplorer: { windowId: 'internetExplorerWindow', title: 'Internet Explorer', icon: ieIcon, width: 800, height: 600, defaultPosition: { x: 100, y: 100 } },
-    run: { windowId: 'runDialogWindow', title: 'Run', icon: runIcon, width: 420, height: 160, defaultPosition: { x: 100, y: 100 } },
-    help: { windowId: 'helpWindow', title: 'Help Topics: Windows 95 Portfolio', shortTitle: 'Help', icon: helpTopicsIcon, width: 600, height: 400, defaultPosition: { x: 140, y: 90 } },
+    run: { windowId: 'runDialogWindow', title: 'Run', icon: runIcon, noTitleIcon: true, width: 420, height: 170, defaultPosition: { x: 100, y: 100 } },
+    help: { windowId: 'helpWindow', title: 'Help Topics: Windows 95 Portfolio', shortTitle: 'Help', icon: helpTopicsIcon, noTitleIcon: true, width: 620, height: 440, defaultPosition: { x: 140, y: 90 } },
+    welcome: { windowId: 'welcomeWindow', title: 'Welcome', icon: welcomeIcon, noTitleIcon: true, width: 520, height: 400, defaultPosition: { x: 120, y: 60 } },
     solitaire: { windowId: 'solitaireInfoWindow', title: "Solitaire '95", icon: solitaireIcon, width: 420, height: 260, defaultPosition: { x: 160, y: 140 } },
     minesweeper: { windowId: 'minesweeperInfoWindow', title: 'Minesweeper', icon: minesweeperIcon, width: 420, height: 260, defaultPosition: { x: 180, y: 160 } },
 
     // Windows opened by other programs
     winver: { windowId: 'wmvWinverWindow', title: 'Windows Media Viewer', icon: wmvIcon, width: 380, height: 340, defaultPosition: { x: 180, y: 120 } },
-    runCommandsFile: { windowId: 'runCommandsFileWindow', title: `${RUN_COMMANDS_FILE_NAME} - Notepad`, shortTitle: RUN_COMMANDS_FILE_NAME, icon: textDocumentIcon, width: 560, height: 440, defaultPosition: { x: 140, y: 100 } },
-    displayProperties: { windowId: 'displayPropertiesWindow', title: 'Display Properties', shortTitle: 'Display', icon: displayIcon, width: 360, height: 400, defaultPosition: { x: 240, y: 100 } },
-    systemProperties: { windowId: 'systemPropertiesWindow', title: 'System Properties', shortTitle: 'System', icon: myComputerIcon, width: 400, height: 340, defaultPosition: { x: 260, y: 120 } },
-    dateTime: { windowId: 'dateTimeWindow', title: 'Date/Time Properties', shortTitle: 'Date/Time', icon: dateTimeIcon, width: 300, height: 360, defaultPosition: { x: 280, y: 110 } }
+    runCommandsFile: { windowId: 'runCommandsFileWindow', title: `${RUN_COMMANDS_FILE_NAME} - Notepad`, shortTitle: RUN_COMMANDS_FILE_NAME, icon: textFileIcon, smallIcon: notepadIcon16, width: 560, height: 440, defaultPosition: { x: 140, y: 100 } },
+    displayProperties: { windowId: 'displayPropertiesWindow', title: 'Display Properties', shortTitle: 'Display', icon: displayIcon, smallIcon: displayIcon16, noTitleIcon: true, width: 360, height: 400, defaultPosition: { x: 240, y: 100 } },
+    systemProperties: { windowId: 'systemPropertiesWindow', title: 'System Properties', shortTitle: 'System', icon: myComputerIcon, noTitleIcon: true, width: 420, height: 400, defaultPosition: { x: 260, y: 120 } },
+    dateTime: { windowId: 'dateTimeWindow', title: 'Date/Time Properties', shortTitle: 'Date/Time', icon: dateTimeIcon, smallIcon: dateTimeIcon16, noTitleIcon: true, width: 300, height: 360, defaultPosition: { x: 280, y: 110 } },
+    sounds: { windowId: 'soundsWindow', title: 'Sounds Properties', shortTitle: 'Sounds', icon: soundsIcon, smallIcon: soundsIcon16, noTitleIcon: true, width: 360, height: 300, defaultPosition: { x: 230, y: 130 } }
 };
 
 // Icons on the Desktop, top to bottom.
-export const DESKTOP_APP_IDS = ['myComputer', 'recycleBin', 'appsFolder', 'windowsExplorer', 'aboutMe', 'projects', 'contact'];
+export const DESKTOP_APP_IDS = ['myComputer', 'recycleBin', 'appsFolder', 'windowsExplorer', 'aboutMe', 'projects', 'contact', 'welcome'];
 
 // What the Apps folder holds.
-export const APPS_FOLDER_APP_IDS = ['calculator', 'notepad', 'windowsExplorer', 'internetExplorer'];
+export const APPS_FOLDER_APP_IDS = ['calculator', 'notepad', 'wordpad', 'windowsExplorer', 'internetExplorer', 'welcome'];
 
 // My Computer is the "master" folder: every program on the site.
 export const MY_COMPUTER_APP_IDS = [
     'aboutMe', 'projects', 'contact', 'skills',
     'appsFolder', 'controlPanel', 'printers', 'recycleBin',
-    'windowsExplorer', 'internetExplorer', 'notepad', 'calculator',
-    'run', 'help', 'solitaire', 'minesweeper'
+    'windowsExplorer', 'internetExplorer', 'notepad', 'wordpad', 'calculator',
+    'run', 'help', 'welcome', 'solitaire', 'minesweeper'
 ];
 
 // The label shown under an app's icon in a folder.
@@ -92,6 +112,8 @@ export function appWindow(appId) {
         appId,
         title: app.title,
         icon: app.icon,
+        smallIcon: app.smallIcon,
+        noTitleIcon: Boolean(app.noTitleIcon),
         contentType: 'component',
         defaultPosition: app.defaultPosition,
         width: app.width,

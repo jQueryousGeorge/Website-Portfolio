@@ -106,6 +106,33 @@
     }
 }
 
+// Acknowledgement under the System facts
+.system-note {
+    margin: 0;
+    padding: 0 8px;
+    color: #404040;
+    line-height: 1.4;
+}
+
+// ---- Sounds ----
+.sounds-list {
+    display: flex;
+    flex-direction: column;
+    min-height: 60px;
+}
+
+.sounds-speaker {
+    width: 16px;
+    height: 16px;
+    image-rendering: pixelated;
+}
+
+.sounds-preview {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
 // ---- Date/Time ----
 .datetime-month {
     margin-bottom: 6px;

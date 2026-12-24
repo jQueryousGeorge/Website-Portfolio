@@ -1,10 +1,11 @@
 import React, { useMemo, useState } from 'react';
 import './WindowsExplorer.scss';
 import FolderView from '../FolderView/FolderView';
+import MenuBar from '../shared/MenuBar';
 import folderIcon from '../../../assets/icons/folder.ico';
-import textDocumentIcon from '../../../assets/icons/text_document.ico';
-import { APPS, DESKTOP_APP_IDS, RUN_COMMANDS_FILE_NAME, appLabel, appWindow } from '../../../config/apps';
+import { APPS, DESKTOP_APP_IDS, RUN_COMMANDS_FILE_NAME, TEXT_FILE_ICON, appLabel, appWindow } from '../../../config/apps';
 
+const EXPLORER_MENUS = ['File', 'Edit', 'View', 'Tools', 'Help'];
 const ROOT_LABEL = 'C:\\Windows\\Users\\Tyler_Portfolio\\Desktop';
 
 // The whole "file system" Windows Explorer can show. It is a fixed list written
@@ -31,7 +32,7 @@ export const EXPLORER_TREE = {
                     id: 'run-commands-file',
                     type: 'app',
                     name: RUN_COMMANDS_FILE_NAME,
-                    icon: textDocumentIcon,
+                    icon: TEXT_FILE_ICON,
                     appId: 'runCommandsFile'
                 }
             ]
@@ -77,11 +78,12 @@ const WindowsExplorer = ({ onOpenWindow }) => {
 
     return (
         <div className="explorer-container">
+            <MenuBar menus={EXPLORER_MENUS} />
             <div className="explorer-toolbar">
                 <button className="win95-button" onClick={goUp} disabled={folders.length === 1}>Up</button>
                 <div className="explorer-path">{pathString}</div>
             </div>
-            <FolderView items={items} />
+            <FolderView items={items} menus={null} />
         </div>
     );
 };

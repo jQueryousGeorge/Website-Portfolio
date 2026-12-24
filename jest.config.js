@@ -14,7 +14,7 @@ module.exports = {
   // Mock CSS/SCSS imports so tests don't fail on them
   moduleNameMapper: {
     '\\.(css|less|scss|sass)$': 'identity-obj-proxy',
-    '\\.(jpg|jpeg|png|gif|svg|ico|webp)$': '<rootDir>/__mocks__/fileMock.js',
+    '\\.(jpg|jpeg|png|gif|svg|ico|webp|mp4)$': '<rootDir>/__mocks__/fileMock.js',
     // Adding path aliases below ->
     '^@components/(.*)$': '<rootDir>/src/components/$1',
     '^@utils/(.*)$': '<rootDir>/src/utils/$1',

@@ -3,6 +3,7 @@ import '../shared/Win95Controls.scss';
 import './ControlPanel.scss';
 import computerIcon from '../../../assets/icons/my_computer.ico';
 import { PROFILE } from '../../../config/profile';
+import { ACKNOWLEDGEMENT_LINES } from '../../../config/legal';
 
 // Control Panel > System: a read-only "System Properties" page about the site.
 const SystemProperties = ({ onCloseWindow }) => (
@@ -11,7 +12,7 @@ const SystemProperties = ({ onCloseWindow }) => (
             <img className="system-icon" src={computerIcon} alt="" />
             <dl className="system-facts">
                 <dt>System:</dt>
-                <dd>Microsoft Windows 95</dd>
+                <dd>Windows 95 tribute</dd>
                 <dd>Portfolio Edition</dd>
 
                 <dt>Registered to:</dt>
@@ -23,6 +24,8 @@ const SystemProperties = ({ onCloseWindow }) => (
                 <dd>Runs entirely in your web browser</dd>
             </dl>
         </div>
+
+        <p className="system-note">{ACKNOWLEDGEMENT_LINES.join(' ')}</p>
 
         <div className="win95-actions">
             <button className="win95-button" onClick={() => onCloseWindow && onCloseWindow()}>OK</button>

@@ -8,8 +8,22 @@
     height: 100%;
 }
 
+.run-intro {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+}
+
+.run-icon {
+    width: 32px;
+    height: 32px;
+    flex-shrink: 0;
+    image-rendering: pixelated;
+}
+
 .run-title {
     font-size: 11px;
+    line-height: 1.4;
 }
 
 .run-row { display: flex; align-items: center; gap: 6px; }

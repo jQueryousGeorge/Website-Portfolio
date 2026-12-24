@@ -159,6 +159,9 @@ const Contact = () => {
             onChange={handleChange}
             tabIndex="-1"
             autoComplete="off"
+            data-1p-ignore="true"
+            data-lpignore="true"
+            data-bwignore="true"
             placeholder="Leave this field empty"
           />
         </div>
@@ -174,6 +177,9 @@ const Contact = () => {
             required
             disabled={status === 'sending'}
             autoComplete="name"
+            data-1p-ignore="true"
+            data-lpignore="true"
+            data-bwignore="true"
             maxLength={CONSTRAINTS.nameMax}
             placeholder="Your Name"
             aria-invalid={Boolean(errors.name)}
@@ -195,6 +201,9 @@ const Contact = () => {
             required
             disabled={status === 'sending'}
             autoComplete="email"
+            data-1p-ignore="true"
+            data-lpignore="true"
+            data-bwignore="true"
             maxLength={CONSTRAINTS.emailMax}
             placeholder="your.email@example.com"
             aria-invalid={Boolean(errors.email)}
@@ -214,6 +223,9 @@ const Contact = () => {
             onChange={handleChange}
             required
             rows="6"
+            data-1p-ignore="true"
+            data-lpignore="true"
+            data-bwignore="true"
             disabled={status === 'sending'}
             maxLength={CONSTRAINTS.messageMax}
             placeholder="Type your message here..."

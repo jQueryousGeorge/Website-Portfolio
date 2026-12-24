@@ -1,5 +1,6 @@
 import React from 'react';
 import './FolderView.scss';
+import MenuBar from '../shared/MenuBar';
 import { isTouchDevice } from '../../../utils/device';
 import { APPS, appLabel, appWindow } from '../../../config/apps';
 
@@ -19,11 +20,15 @@ export function appItems(appIds, onOpenWindow) {
 // and with Enter or Space from the keyboard.
 //
 // items: [{ id, label, icon, glyph, onOpen }]
-const FolderView = ({ items, statusText }) => {
+// menus: the labels in the menu bar (for show only). Pass null for no menu bar.
+export const FOLDER_MENUS = ['File', 'Edit', 'View', 'Help'];
+
+const FolderView = ({ items, statusText, menus = FOLDER_MENUS }) => {
     const status = statusText !== undefined ? statusText : `${items.length} object(s)`;
 
     return (
         <div className="folder-view">
+            {menus && <MenuBar menus={menus} />}
             <div className="folder-view-list">
                 {items.map((item) => (
                     <div
