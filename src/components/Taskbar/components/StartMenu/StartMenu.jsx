@@ -3,7 +3,7 @@ import './StartMenu.scss';
 import { PROFILE_LINKS } from '../../../../config/profile';
 import { APPS, appLabel, appWindow } from '../../../../config/apps';
 import gamesIcon from '../../../../assets/icons/games.ico';
-import textDocumentIcon from '../../../../assets/icons/text_document.ico';
+import resumeIcon from '../../../../assets/icons/win95/resume.png';
 import documentsFolderIcon from '../../../../assets/icons/documents_folder.ico';
 import programsIcon from '../../../../assets/icons/programs.png';
 import settingsIcon from '../../../../assets/icons/settings.svg';
@@ -59,7 +59,7 @@ const MENU_ITEMS = [
         icon: <img src={documentsFolderIcon} alt="" />,
         hasSubmenu: true,
         submenu: [
-            { id: 'resume', label: 'Resume.doc', icon: <img src={textDocumentIcon} alt="" /> }
+            { id: 'resume', label: 'Resume.doc', icon: <img src={resumeIcon} alt="" /> }
         ]
     }] : []),
     {
