@@ -79,7 +79,7 @@ describe('Window component', () => {
       left: '0px', 
       top: '0px', 
       width: '100%', 
-      height: 'calc(100% - 30px)' 
+      height: 'calc(100% - 36px)' 
     });
 
     // Restore
@@ -131,9 +131,20 @@ describe('Window component', () => {
     // Simulate drag
     const { fireEvent } = await import('@testing-library/react');
     fireEvent.mouseDown(titleBar, { button: 0, clientX: 150, clientY: 150 });
-    fireEvent.mouseMove(document, { clientX: 400, clientY: 300 });
+    // The page inside Internet Explorer must not swallow the drag
+    expect(document.body).toHaveClass('window-dragging');
+    fireEvent.mouseMove(document, { clientX: 400, clientY: 300, buttons: 1 });
     fireEvent.mouseUp(document);
 
+    expect(win.style.left).toBe('350px');
+    expect(win.style.top).toBe('250px');
+    expect(document.body).not.toHaveClass('window-dragging');
+
+    // If the button was let go where this page could not see it, the next move
+    // ends the drag instead of leaving the window stuck to the pointer
+    fireEvent.mouseDown(titleBar, { button: 0, clientX: 150, clientY: 150 });
+    fireEvent.mouseMove(document, { clientX: 200, clientY: 200, buttons: 0 });
+    fireEvent.mouseMove(document, { clientX: 250, clientY: 260, buttons: 1 });
     expect(win.style.left).toBe('350px');
     expect(win.style.top).toBe('250px');
   });

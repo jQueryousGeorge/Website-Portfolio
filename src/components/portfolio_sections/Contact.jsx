@@ -138,7 +138,7 @@ const Contact = () => {
           <div className="alert-icon">✗</div>
           <div className="alert-content">
             <strong>Error!</strong>
-            <p>Failed to send message. Please try again or contact me directly.</p>
+            <p>Failed to send message. Please try again, or message me on LinkedIn below.</p>
           </div>
           <button 
             className="alert-close" 

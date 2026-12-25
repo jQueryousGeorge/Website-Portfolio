@@ -8,6 +8,8 @@ const StartButton = ({ onClick, isActive }) => {
             className={`start-button sprite ${isActive ? "active" : ""}`}
             onClick={onClick}
             aria-label="Start"
+            aria-haspopup="menu"
+            aria-expanded={Boolean(isActive)}
         />
     );
 };

@@ -12,6 +12,8 @@
     height: 100dvh; // keeps the taskbar visible under mobile browser toolbars
     width: 100vw;
     position: relative;
+    // Windows stack among themselves in here, so none can ever cover the Taskbar
+    isolation: isolate;
     overflow: hidden;
     margin: 0;
     padding: 0;
@@ -24,5 +26,5 @@
     flex-direction: column;
     flex-wrap: wrap;
     align-content: flex-start;
-    height: calc(100% - 30px);
+    height: calc(100% - 36px);
 }

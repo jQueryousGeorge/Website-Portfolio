@@ -58,4 +58,37 @@ describe('StartMenu', () => {
     expect(screen.queryByText('Notepad')).not.toBeInTheDocument();
     expect(screen.queryByText('Minesweeper (Microsoft Store)')).not.toBeInTheDocument();
   });
+
+  test('works from the keyboard: arrows move, Right and Left go in and out, Enter opens', () => {
+    const { onOpenWindow, onClose } = renderMenu({ openedByKeyboard: true });
+    const item = (name) => screen.getByRole('menuitem', { name });
+    expect(item('Programs')).toHaveFocus();
+    fireEvent.keyDown(item('Programs'), { key: 'ArrowUp' });
+    expect(item('Shut Down...')).toHaveFocus();
+    fireEvent.keyDown(item('Shut Down...'), { key: 'ArrowDown' });
+    expect(item('Programs')).toHaveFocus();
+
+    fireEvent.keyDown(item('Programs'), { key: 'ArrowRight' });
+    expect(item('Notepad')).toHaveFocus();
+    fireEvent.keyDown(item('Notepad'), { key: 'ArrowLeft' });
+    expect(item('Programs')).toHaveFocus();
+    expect(screen.queryByText('Notepad')).not.toBeInTheDocument();
+
+    fireEvent.keyDown(item('Programs'), { key: 'Enter' });
+    fireEvent.keyDown(item('Notepad'), { key: 'Enter' });
+    expect(onOpenWindow).toHaveBeenCalledTimes(1);
+    expect(onOpenWindow).toHaveBeenCalledWith(expect.objectContaining({ id: 'notepadWindow' }));
+    expect(onClose).toHaveBeenCalled();
+  });
+
+  test('Esc closes the menu', () => {
+    const { onClose } = renderMenu();
+    fireEvent.keyDown(document, { key: 'Escape' });
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  test('opening the menu with the mouse leaves the focus alone', () => {
+    renderMenu();
+    expect(screen.getByRole('menuitem', { name: 'Programs' })).not.toHaveFocus();
+  });
 });

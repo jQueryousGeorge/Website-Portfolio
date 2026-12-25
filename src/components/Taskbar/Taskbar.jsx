@@ -13,6 +13,7 @@ const windowsExplorerIcon = APPS.windowsExplorer.icon;
 
 const Taskbar = ({ openWindows = {}, onOpenWindow, onWindowFocus, onMinimizeWindow, onCloseWindow, onShutDown, activeWindowId }) => {
     const [startMenuOpen, setStartMenuOpen] = useState(false);
+    const [startOpenedByKeyboard, setStartOpenedByKeyboard] = useState(false);
     const [contextMenu, setContextMenu] = useState({ visible: false, x: 0, y: 0, windowId: null, anchor: null, arrowOffset: 0 });
     const menuRef = useRef(null);
     const itemRefs = useRef([]);
@@ -33,9 +34,12 @@ const Taskbar = ({ openWindows = {}, onOpenWindow, onWindowFocus, onMinimizeWind
         }
     };
 
-    const handleStartButtonClick = () => {
+    const handleStartButtonClick = (e) => {
+        // A click made with Enter or Space has no mouse clicks to count
+        setStartOpenedByKeyboard(e.detail === 0);
         setStartMenuOpen(!startMenuOpen);
     };
+    const closeStartMenu = useCallback(() => setStartMenuOpen(false), []);
 
     const handleTaskbarContextMenu = (e, windowId) => {
         e.preventDefault();
@@ -146,7 +150,8 @@ const Taskbar = ({ openWindows = {}, onOpenWindow, onWindowFocus, onMinimizeWind
         <>
             <StartMenu 
                 isOpen={startMenuOpen}
-                onClose={() => setStartMenuOpen(false)}
+                openedByKeyboard={startOpenedByKeyboard}
+                onClose={closeStartMenu}
                 onShutDown={onShutDown}
                 onOpenWindow={(windowData) => {
                     onOpenWindow(windowData);
