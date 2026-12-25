@@ -11,7 +11,7 @@
     flex-direction: column;
     overflow: hidden;
     font-family: 'MS Sans Serif', sans-serif;
-    font-size: 11px;
+    font-size: 12px;
     resize: both;
     min-width: 150px;
     min-height: 100px;
@@ -56,7 +56,7 @@
     cursor: move;
     user-select: none;
     font-weight: bold;
-    font-size: 11px;
+    font-size: 12px;
     line-height: 1;
     white-space: nowrap;
     overflow: hidden;
@@ -74,6 +74,17 @@
         background-image: url("data:image/svg+xml,%3Csvg width='4' height='4' viewBox='0 0 4 4' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 3h1v1H1V3zm2-2h1v1H3V1z' fill='%23ffffff' fill-opacity='0.2' fill-rule='evenodd'/%3E%3C/svg%3E");
         pointer-events: none;
     }
+}
+
+.title-bar-icon {
+    width: 16px;
+    height: 16px;
+    margin-right: 3px;
+    flex-shrink: 0;
+    object-fit: contain;
+    image-rendering: pixelated;
+    position: relative;
+    z-index: 1;
 }
 
 .title-bar-text {
@@ -107,7 +118,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    cursor: pointer;
+    cursor: var(--cursor-hand, pointer);
     padding: 0;
     position: relative;
     background-color: #c0c0c0;
@@ -208,7 +219,7 @@
     .window-text-content {
         white-space: pre-wrap;
         font-family: 'MS Sans Serif', sans-serif;
-        font-size: 11px;
+        font-size: 12px;
         line-height: 1.6;
         overflow: auto;
         flex: 1;
@@ -264,5 +275,38 @@
     
     &::-webkit-scrollbar-button:horizontal:end {
         background-image: url("data:image/svg+xml,%3Csvg width='8' height='8' viewBox='0 0 8 8' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M2 0v8l4-4z' fill='%23000'/%3E%3C/svg%3E");
+    }
+}
+// Phones and small tablets: a draggable 600px window doesn't fit, so every window
+// opens full-screen above the taskbar. The !important rules override the inline
+// position and size that Window.jsx sets for desktop screens.
+@media (max-width: 768px) {
+    .window {
+        left: 0 !important;
+        top: 0 !important;
+        width: 100% !important;
+        height: calc(100% - 36px) !important;
+        resize: none;
+        user-select: text;
+
+        &::after {
+            display: none;
+        }
+    }
+
+    .title-bar {
+        height: 28px;
+        cursor: var(--cursor-arrow, default);
+    }
+
+    // Bigger close/minimize/maximize targets for fingers
+    .title-bar-button {
+        width: 24px;
+        height: 22px;
+    }
+
+    .window-content {
+        overflow: auto;
+        -webkit-overflow-scrolling: touch;
     }
 }

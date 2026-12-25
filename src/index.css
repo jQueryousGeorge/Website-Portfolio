@@ -15,3 +15,27 @@ body {
 code {
   font-family: 'Courier New', monospace;
 }
+
+/* Windows 95 mouse pointers. They are small pictures drawn for this site (see
+   assets/cursors) and only apply while the mouse is over the page; outside it
+   the visitor's own pointer returns. Text boxes keep the normal I-beam. */
+:root {
+  --cursor-arrow: url('./assets/cursors/arrow.png') 0 0, default;
+  --cursor-hand: url('./assets/cursors/hand.png') 8 0, pointer;
+}
+
+html,
+body,
+button,
+select,
+label,
+summary,
+input[type='checkbox'],
+input[type='radio'],
+input[type='range'] {
+  cursor: var(--cursor-arrow);
+}
+
+a[href] {
+  cursor: var(--cursor-hand);
+}

@@ -1,0 +1,404 @@
+@use '../../styles/variables' as vars;
+
+// Full-screen layers for logging on, shutting down and MS-DOS mode. They sit
+// above the Desktop and the Taskbar (z-index 1000).
+.session-screen {
+    position: fixed;
+    inset: 0;
+    z-index: 2000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'MS Sans Serif', Arial, sans-serif;
+    font-size: 12px;
+    color: #000;
+}
+
+// The log on box always sits on Windows 95 teal, whatever Desktop colour was
+// picked in Control Panel > Display.
+.session-screen--logon {
+    background-color: vars.$desktop-teal;
+}
+
+.session-screen--starting {
+    background-color: var(--desktop-bg, #{vars.$desktop-teal});
+}
+
+.session-screen--logon {
+    align-items: flex-start;
+    padding: 18vh 8px 8px;
+    box-sizing: border-box;
+    overflow: auto;
+}
+
+.session-screen--starting {
+    cursor: wait;
+}
+
+// ---- Shared dialog pieces ----
+.logon-dialog,
+.shutdown-dialog {
+    background-color: #c0c0c0;
+    border: 2px solid;
+    border-color: #ffffff #808080 #808080 #ffffff;
+    box-shadow: 1px 1px 0 0 #000;
+    padding: 2px;
+    box-sizing: border-box;
+    max-width: 100%;
+}
+
+.logon-dialog {
+    width: 460px;
+    position: relative; // the "you must log in" message is drawn over this box
+}
+
+.shutdown-dialog {
+    width: 350px;
+}
+
+.logon-title-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 18px;
+    padding: 0 2px 0 4px;
+    background-color: #000080;
+    color: #ffffff;
+    font-weight: bold;
+    user-select: none;
+}
+
+.logon-title-buttons {
+    display: flex;
+    gap: 2px;
+}
+
+.logon-title-button {
+    width: 16px;
+    height: 14px;
+    box-sizing: border-box;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background-color: #c0c0c0;
+    border: 1px solid;
+    border-color: #ffffff #808080 #808080 #ffffff;
+    box-shadow: 1px 1px 0 #000;
+    color: #000;
+    font-family: Arial, sans-serif;
+    font-size: 12px;
+    font-weight: bold;
+    line-height: 1;
+}
+
+button.logon-title-button {
+    cursor: var(--cursor-hand, pointer);
+
+    &:active {
+        border-color: #808080 #ffffff #ffffff #808080;
+        box-shadow: none;
+    }
+}
+
+.logon-icon {
+    width: 32px;
+    height: 32px;
+    flex-shrink: 0;
+    image-rendering: pixelated;
+}
+
+.session-button {
+    min-width: 75px;
+    padding: 4px 10px;
+    background-color: #c0c0c0;
+    border: 2px solid;
+    border-color: #ffffff #808080 #808080 #ffffff;
+    box-shadow: 1px 1px 0 #000;
+    font-family: inherit;
+    font-size: 12px;
+    color: #000;
+    cursor: var(--cursor-hand, pointer);
+
+    &:active {
+        border-color: #808080 #ffffff #ffffff #808080;
+        box-shadow: none;
+    }
+
+    &:focus-visible {
+        outline: 1px dotted #000;
+        outline-offset: -5px;
+    }
+}
+
+// The default button has a black frame, as in Windows 95
+.session-button--default {
+    box-shadow: 0 0 0 1px #000, 1px 1px 0 1px #000;
+}
+
+// ---- Log on ----
+.logon-body {
+    display: flex;
+    gap: 14px;
+    padding: 12px 10px 14px 14px;
+    align-items: flex-start;
+}
+
+.logon-fields {
+    flex: 1;
+    min-width: 0;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 8px 10px;
+    align-items: center;
+
+    label {
+        white-space: nowrap;
+    }
+
+    input {
+        min-width: 0;
+        width: 100%;
+        max-width: 140px;
+        height: 21px;
+        box-sizing: border-box;
+        padding: 0 4px;
+        background-color: #ffffff;
+        border: 2px solid;
+        border-color: #808080 #ffffff #ffffff #808080;
+        box-shadow: inset 1px 1px 0 #000;
+        font-family: inherit;
+        font-size: 12px;
+        color: #000;
+        outline: none;
+    }
+}
+
+// Hides what is typed without making the box a real password field
+.logon-masked {
+    -webkit-text-security: disc;
+}
+
+.logon-prompt,
+.logon-note {
+    grid-column: 1 / -1;
+    margin: 0;
+    line-height: 1.4;
+}
+
+.logon-prompt {
+    margin-bottom: 4px;
+}
+
+.logon-note {
+    color: #404040;
+}
+
+.logon-buttons {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+// ---- Shut Down Windows ----
+.shutdown-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 2000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 8px;
+    box-sizing: border-box;
+    font-family: 'MS Sans Serif', Arial, sans-serif;
+    font-size: 12px;
+    color: #000;
+    // The dithered dimming Windows 95 draws over the Desktop
+    background-image:
+        linear-gradient(45deg, rgba(0, 0, 0, 0.55) 25%, transparent 25%, transparent 75%, rgba(0, 0, 0, 0.55) 75%),
+        linear-gradient(45deg, rgba(0, 0, 0, 0.55) 25%, transparent 25%, transparent 75%, rgba(0, 0, 0, 0.55) 75%);
+    background-size: 2px 2px;
+    background-position: 0 0, 1px 1px;
+}
+
+.shutdown-body {
+    display: flex;
+    gap: 16px;
+    padding: 14px 12px 8px 14px;
+    align-items: flex-start;
+}
+
+.shutdown-options {
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: none;
+
+    legend {
+        padding: 0;
+        margin-bottom: 8px;
+    }
+
+    label {
+        display: flex;
+        align-items: flex-start;
+        gap: 6px;
+        padding: 2px 0;
+        cursor: var(--cursor-arrow, default);
+    }
+
+    input {
+        margin: 1px 0 0;
+        accent-color: #000;
+    }
+
+    input:focus-visible + span {
+        outline: 1px dotted #000;
+    }
+}
+
+.shutdown-buttons {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 14px 10px 12px;
+}
+
+// ---- Shutting down / safe to turn off / restarting ----
+.session-screen--power {
+    flex-direction: column;
+    gap: 28px;
+    background-color: #000;
+    color: #ff8000;
+    text-align: center;
+    padding: 16px;
+    box-sizing: border-box;
+}
+
+.session-screen--off {
+    cursor: var(--cursor-hand, pointer);
+}
+
+.power-message {
+    margin: 0;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: clamp(20px, 4.2vw, 34px);
+    font-weight: bold;
+    line-height: 1.25;
+}
+
+.power-hint {
+    padding: 4px 8px;
+    border: none;
+    background: none;
+    color: #808080;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 13px;
+    cursor: var(--cursor-hand, pointer);
+
+    &:focus-visible {
+        outline: 1px dotted #808080;
+    }
+}
+
+.session-screen--boot {
+    align-items: flex-start;
+    justify-content: flex-start;
+}
+
+.boot-text {
+    margin: 0;
+    color: #c0c0c0;
+    font-family: 'Courier New', Courier, monospace;
+    font-size: 15px;
+}
+
+// ---- MS-DOS mode ----
+.dos {
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    background-color: #000;
+    color: #c0c0c0;
+    font-family: 'Courier New', Courier, monospace;
+    font-size: 15px;
+    line-height: 1.3;
+    cursor: text;
+}
+
+.dos-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-shrink: 0;
+    padding: 4px 8px;
+    background-color: #c0c0c0;
+    color: #000;
+    font-family: 'MS Sans Serif', Arial, sans-serif;
+    font-size: 12px;
+}
+
+.dos-return {
+    padding: 3px 10px;
+    background-color: #c0c0c0;
+    border: 2px solid;
+    border-color: #ffffff #808080 #808080 #ffffff;
+    box-shadow: 1px 1px 0 #000;
+    font: inherit;
+    color: #000;
+    cursor: var(--cursor-hand, pointer);
+
+    &:active {
+        border-color: #808080 #ffffff #ffffff #808080;
+        box-shadow: none;
+    }
+}
+
+.dos-output {
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+    padding: 8px 10px;
+}
+
+.dos-line {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.dos-input-row {
+    display: flex;
+    margin: 0;
+
+    input {
+        flex: 1;
+        min-width: 0;
+        margin: 0;
+        padding: 0;
+        border: none;
+        outline: none;
+        background: transparent;
+        color: inherit;
+        font: inherit;
+        caret-color: #c0c0c0;
+    }
+}
+
+@media (max-width: 480px) {
+    .logon-body {
+        flex-wrap: wrap;
+    }
+
+    .logon-buttons {
+        flex-direction: row;
+        justify-content: flex-end;
+        width: 100%;
+    }
+
+    .logon-fields input {
+        max-width: none;
+    }
+}

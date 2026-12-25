@@ -1,0 +1,171 @@
+// Styles for the Control Panel applets (Display, System, Date/Time).
+
+// ---- Display ----
+.display-monitor {
+    align-self: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.display-screen {
+    width: 150px;
+    height: 100px;
+    border: 6px solid #c0c0c0;
+    outline: 2px solid #000;
+    box-shadow: inset 0 0 0 2px #000;
+    padding: 14px 0 0 16px;
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+}
+
+.display-sample-window {
+    width: 70px;
+    height: 46px;
+    background-color: #c0c0c0;
+    border: 1px solid;
+    border-color: #ffffff #000 #000 #ffffff;
+}
+
+.display-sample-title {
+    height: 9px;
+    margin: 1px;
+    background-color: #000080;
+}
+
+.display-stand {
+    width: 60px;
+    height: 10px;
+    margin-top: 2px;
+    background-color: #808080;
+    border-bottom: 4px solid #000;
+}
+
+.display-list {
+    display: flex;
+    flex-direction: column;
+    max-height: 96px;
+    overflow: auto;
+}
+
+.display-option {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 2px 4px;
+    border: none;
+    background: none;
+    font: inherit;
+    color: #000;
+    text-align: left;
+    cursor: var(--cursor-arrow, default);
+
+    &.selected {
+        background-color: #000080;
+        color: #ffffff;
+    }
+
+    &:focus-visible {
+        outline: 1px dotted #000;
+        outline-offset: -1px;
+    }
+}
+
+.display-swatch {
+    width: 14px;
+    height: 10px;
+    border: 1px solid #000;
+    flex-shrink: 0;
+}
+
+// ---- System ----
+.system-layout {
+    display: flex;
+    gap: 16px;
+    padding: 8px;
+}
+
+.system-icon {
+    width: 48px;
+    height: 48px;
+    image-rendering: pixelated;
+    flex-shrink: 0;
+}
+
+.system-facts {
+    margin: 0;
+
+    dt {
+        margin-top: 10px;
+
+        &:first-child {
+            margin-top: 0;
+        }
+    }
+
+    dd {
+        margin: 2px 0 0 16px;
+    }
+}
+
+// Acknowledgement under the System facts
+.system-note {
+    margin: 0;
+    padding: 0 8px;
+    color: #404040;
+    line-height: 1.4;
+}
+
+// ---- Sounds ----
+.sounds-list {
+    display: flex;
+    flex-direction: column;
+    min-height: 60px;
+}
+
+.sounds-speaker {
+    width: 16px;
+    height: 16px;
+    image-rendering: pixelated;
+}
+
+.sounds-preview {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+// ---- Date/Time ----
+.datetime-month {
+    margin-bottom: 6px;
+    font-weight: bold;
+}
+
+.datetime-calendar {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    padding: 4px;
+    text-align: center;
+}
+
+.datetime-weekday {
+    background-color: #808080;
+    color: #ffffff;
+    padding: 2px 0;
+}
+
+.datetime-day {
+    padding: 3px 0;
+
+    &.today {
+        background-color: #000080;
+        color: #ffffff;
+    }
+}
+
+.datetime-clock {
+    padding: 4px 8px;
+    font-size: 14px;
+    text-align: center;
+}

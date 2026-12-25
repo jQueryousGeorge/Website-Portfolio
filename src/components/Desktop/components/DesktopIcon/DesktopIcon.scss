@@ -1,16 +1,18 @@
 @use '../../../../styles/variables' as vars;
 
 .desktop-icon {
-    width: 75px;
+    width: 86px;
     height: 75px;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: flex-start;
     padding: 4px;
-    cursor: pointer;
+    cursor: var(--cursor-hand, pointer);
     text-align: center;
-    margin: 5px;
+    margin: 2px 5px;
+    border: 1px solid transparent; // keeps the icon still when the highlight border appears
+    box-sizing: border-box;
 
     .icon-image,
     .desktop-icon-image,
@@ -24,24 +26,30 @@
 
     .icon-label {
         font-family: "MS Sans Serif", sans-serif;
-        font-size: 11px;
+        font-size: 12px;
         color: white; // Desktop icon labels are typically white
         background-color: transparent; // Usually transparent background
         padding: 1px 3px;
-        text-shadow: 1px 1px 1px vars.$desktop-background; // For a slight shadow based on background
+        text-shadow: 1px 1px 0 #000, 0 0 3px #000; // keeps labels readable on any colour or wallpaper
     }
 
     &:hover {
-    background-color: rgba(0, 120, 215, 0.1); // Light blue background
-    border: 1px solid rgba(0, 120, 215, 0.3);
-    border-radius: 2px;
+        background-color: rgba(0, 0, 128, 0.15);
+        border-color: rgba(255, 255, 255, 0.35);
     }
 
-    // Future: selected state styling
-    // &.selected .icon-label {
-    //   background-color: vars.$highlight-blue;
-    //   color: white;
-    //   // Add border around label for selection
-    //   border: 1px dotted vars.$button-highlight; // Or a specific selection color
-    // }
+    // Selected with a single click (or reached with Tab): a navy box with a
+    // dotted border and a navy label, as in Windows 95. The Desktop removes
+    // `selected` once the icon has been opened.
+    &.selected,
+    &:focus-visible {
+        outline: none;
+        background-color: rgba(0, 0, 128, 0.45);
+        border: 1px dotted #ffffff;
+
+        .icon-label {
+            background-color: vars.$highlight-blue;
+            text-shadow: none;
+        }
+    }
 }

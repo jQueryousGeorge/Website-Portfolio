@@ -1,24 +1,29 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import './Desktop.scss';
 import DesktopIcon from './components/DesktopIcon/DesktopIcon';
 import Window from '../Window/Window';
 import { initialDesktopIcons } from '../../config/desktopIcons.js';
+import { appWindow } from '../../config/apps';
 
 
 const Desktop = ({ openWindows, onOpenWindow, onCloseWindow, onWindowFocus, onMinimizeWindow, activeWindowId }) => {
+    // The icon picked with a single click. It stays highlighted until it is
+    // opened or the visitor clicks anywhere else.
+    const [selectedIconId, setSelectedIconId] = useState(null);
+
     const handleIconDoubleClick = (icon) => {
-        onOpenWindow({
-            id: icon.windowId,
-            title: icon.label,
-            icon: icon.image,
-            contentType: icon.contentType,
-            content: icon.content,
-            contentComponent: icon.contentComponent,
-            defaultPosition: icon.defaultPosition,
-            width: icon.width || 400,
-            height: icon.height || 300
-        });
+        setSelectedIconId(null);
+        onOpenWindow(appWindow(icon.appId));
     };
+
+    useEffect(() => {
+        if (selectedIconId === null) return undefined;
+        const clearSelection = (e) => {
+            if (!(e.target instanceof Element) || !e.target.closest('.desktop-icon')) setSelectedIconId(null);
+        };
+        document.addEventListener('mousedown', clearSelection);
+        return () => document.removeEventListener('mousedown', clearSelection);
+    }, [selectedIconId]);
 
     return (
         <div className='desktop'>
@@ -28,8 +33,9 @@ const Desktop = ({ openWindows, onOpenWindow, onCloseWindow, onWindowFocus, onMi
                         key={icon.id}
                         label={icon.label}
                         imgSrc={icon.image}
+                        selected={selectedIconId === icon.id}
+                        onSelect={() => setSelectedIconId(icon.id)}
                         onDoubleClick={() => handleIconDoubleClick(icon)}
-                        className={icon.id === 'apps-folder' ? 'desktop-icon--large' : ''}
                     />    
                 ))}
             </div>
@@ -41,6 +47,7 @@ const Desktop = ({ openWindows, onOpenWindow, onCloseWindow, onWindowFocus, onMi
                         isActive={activeWindowId === id}
                         isMinimized={window.isMinimized}
                         title={window.title}
+                        icon={window.noTitleIcon ? null : (window.smallIcon || window.icon)}
                         onClose={() => onCloseWindow(id)}
                         onFocus={() => onWindowFocus(id)}
                         onMinimize={() => onMinimizeWindow(id, !window.isMinimized)}

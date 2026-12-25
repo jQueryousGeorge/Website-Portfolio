@@ -1,98 +1,12 @@
-// This file, `src/config/desktopIcons.js` defines all apps available for use on the Desktop. 
-// In other words, it's the central config file for defining what apps are available on the Desktop.
+// The icons shown on the Desktop. Which programs appear, and in what order, is
+// set by DESKTOP_APP_IDS in `apps.js`; each program's title, icon and window
+// size come from the single app list there.
 
-// Import all of the app components && their icons
-import AboutMe from '../components/portfolio_sections/AboutMe'
-import Contact from '../components/portfolio_sections/Contact'
-import Projects from '../components/portfolio_sections/Projects'
-import AppsFolder from '../components/apps/AppsFolder/AppsFolder'
-import folderIcon from '../assets/icons/folder.ico';
-import myComputerIcon from '../assets/icons/my_computer.ico';
-import recycleBinIcon from '../assets/icons/recycle_bin_with_paper.ico';
-import aboutMeIcon from '../assets/icons/about_me_icon.ico';
-import contactIcon from '../assets/icons/mailbox_with_phone.ico';
-import projectsIcon from '../assets/icons/user_with_computer.ico';
-import ieIcon from '../assets/icons/internet_explorer.ico';
-import notepadIcon from '../assets/icons/notepad.ico';
-import calculatorIcon from '../assets/icons/calculator.ico';
-import windowsExplorerIcon from '../assets/icons/windows_explorer.ico';
+import { APPS, DESKTOP_APP_IDS, appLabel } from './apps';
 
-// Set the icon images from the import statements above:
-const ICON_IMAGES = {
-    computer: myComputerIcon,
-    recycleBin: recycleBinIcon,
-    aboutMe: aboutMeIcon,
-    contact: contactIcon,
-    projects: projectsIcon,
-    internetExplorer: ieIcon,
-    notepad: notepadIcon,
-    calculator: calculatorIcon,
-    windowsExplorer: windowsExplorerIcon,
-    folder: folderIcon
-};
-
-// Configure each desktop icon with metadata:
-export const initialDesktopIcons = [
-    { 
-        id: 'my-computer', 
-        label: 'My Computer',
-        image: ICON_IMAGES.computer, 
-        windowId: 'myComputerWindow', 
-        contentType: 'text', 
-        content: 'My Computer Contents',
-        defaultPosition: { x: 100, y: 100 }
-    },
-    { 
-        id: 'recycle-bin', 
-        label: 'Recycle Bin',
-        image: ICON_IMAGES.recycleBin, 
-        windowId: 'recycleBinWindow', 
-        contentType: 'text', 
-        content: 'Recycle Bin is empty',
-        defaultPosition: { x: 100, y: 260 }
-    },
-    { 
-        id: 'apps-folder', 
-        label: 'Apps',
-        image: ICON_IMAGES.folder,
-        windowId: 'appsFolderWindow', 
-        contentType: 'component', 
-        contentComponent: AppsFolder,
-        defaultPosition: { x: 200, y: 120 },
-        width: 500,
-        height: 400
-    },
-    { 
-        id: 'about-me', 
-        label: 'About Me',
-        image: ICON_IMAGES.aboutMe, 
-        windowId: 'aboutMeWindow', 
-        contentType: 'component', 
-        contentComponent: AboutMe,
-        defaultPosition: { x: 100, y: 340 },
-        width: 500,
-        height: 400
-    },
-    { 
-        id: 'projects', 
-        label: 'Projects',
-        image: ICON_IMAGES.projects, 
-        windowId: 'projectsWindow', 
-        contentType: 'component', 
-        contentComponent: Projects,
-        defaultPosition: { x: 150, y: 150 },
-        width: 600,
-        height: 500
-    },
-    { 
-        id: 'contact', 
-        label: 'Contact Me',
-        image: ICON_IMAGES.contact, 
-        windowId: 'contactWindow', 
-        contentType: 'component', 
-        contentComponent: Contact,
-        defaultPosition: { x: 200, y: 200 },
-        width: 500,
-        height: 400
-    }
-];
+export const initialDesktopIcons = DESKTOP_APP_IDS.map((appId) => ({
+    id: appId,
+    appId,
+    label: appLabel(appId),
+    image: APPS[appId].icon
+}));

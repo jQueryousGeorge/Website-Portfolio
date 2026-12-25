@@ -1,105 +1,144 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useLayoutEffect, useRef } from 'react';
 import './StartMenu.scss';
-import AboutMe from '../../../portfolio_sections/AboutMe';
-import Projects from '../../../portfolio_sections/Projects';
-import Contact from '../../../portfolio_sections/Contact';
-import InternetExplorer from '../../../apps/InternetExplorer/InternetExplorer';
-import windowsExplorerIcon from '../../../../assets/icons/windows_explorer.ico';
-import ieIcon from '../../../../assets/icons/internet_explorer.ico';
-import Notepad from '../../../apps/Notepad/Notepad';
-import notepadIcon from '../../../../assets/icons/notepad.ico';
-import Calculator from '../../../apps/Calculator/Calculator';
-import calculatorIcon from '../../../../assets/icons/calculator.ico';
-import SolitaireInfo from '../../../apps/SolitaireInfo/SolitaireInfo';
-import solitaireIcon from '../../../../assets/icons/solitaire.ico';
-import MinesweeperInfo from '../../../apps/MinesweeperInfo/MinesweeperInfo';
-import minesweeperIcon from '../../../../assets/icons/minesweeper.ico';
+import { PROFILE_LINKS } from '../../../../config/profile';
+import { APPS, appLabel, appWindow } from '../../../../config/apps';
 import gamesIcon from '../../../../assets/icons/games.ico';
-import textDocumentIcon from '../../../../assets/icons/text_document.ico';
+import resumeIcon from '../../../../assets/icons/win95/resume.png';
 import documentsFolderIcon from '../../../../assets/icons/documents_folder.ico';
-import runIcon from '../../../../assets/icons/run.ico';
-import Run from '../../../apps/Run/Run';
+import programsIcon from '../../../../assets/icons/programs.png';
+import settingsIcon from '../../../../assets/icons/settings.svg';
+import helpIcon from '../../../../assets/icons/help.png';
+import shutDownIcon from '../../../../assets/icons/shut_down.png';
+import findIcon from '../../../../assets/icons/win95/find_16.png';
 
-const StartMenu = ({ isOpen, onClose, onOpenWindow }) => {
-    const [activeSubmenuByLevel, setActiveSubmenuByLevel] = useState({});
-    const menuRef = useRef(null);
+// A menu entry that opens one of the programs in config/apps.js.
+const appItem = (id, appId, label) => {
+    const app = APPS[appId];
+    return {
+        id,
+        appId,
+        label: label || appLabel(appId),
+        icon: app.icon ? <img src={app.icon} alt="" /> : (app.glyph || '📄')
+    };
+};
 
-    // Menu items configuration
-    const menuItems = [
-        {
-            id: 'programs',
-            label: 'Programs',
-            icon: '📁',
-            hasSubmenu: true,
-            submenu: [
-                { id: 'notepad', label: 'Notepad', icon: <img src={notepadIcon} alt="Notepad" /> },
-                { id: 'internet-explorer', label: 'Internet Explorer', icon: <img src={ieIcon} alt="Internet Explorer" /> },
-                { id: 'calculator', label: 'Calculator', icon: <img src={calculatorIcon} alt="Calculator" /> },
-                { id: 'explorer-shortcut', label: 'Windows Explorer', icon: <img src={windowsExplorerIcon} alt="Windows Explorer" /> },
-                {
-                    id: 'games', label: 'Games', icon: <img src={gamesIcon} alt="Games" className="menu-icon--large" />, hasSubmenu: true,
-                    submenu: [
-                        { id: 'solitaire', label: "Solitaire '95 (Microsoft Store)", icon: <img src={solitaireIcon} alt="Solitaire '95" /> },
-                        { id: 'minesweeper', label: 'Minesweeper (Microsoft Store)', icon: <img src={minesweeperIcon} alt="Minesweeper" /> }
-                    ]
-                },
-                
-            ]
-        },
-        {
-            id: 'documents',
-            label: 'Documents',
-            icon: <img src={documentsFolderIcon} alt="Documents" />,
-            hasSubmenu: true,
-            submenu: [
-                { id: 'resume', label: 'Resume.doc', icon: <img src={textDocumentIcon} alt="Documents" /> },
-                { id: 'cover-letter', label: 'Cover Letter.doc', icon: <img src={textDocumentIcon} alt="Documents" /> }
-            ]
-        },
-        {
-            id: 'settings',
-            label: 'Settings',
-            icon: '⚙️',
-            hasSubmenu: true,
-            submenu: [
-                { id: 'control-panel', label: 'Control Panel', icon: '🎛️' },
-                { id: 'printers', label: 'Printers', icon: '🖨️' }
-            ]
-        },
-        {
-            id: 'find',
-            label: 'Find',
-            icon: '🔍',
-            hasSubmenu: true,
-            submenu: [
-                { id: 'find-files', label: 'Files or Folders...', icon: '📁' },
-                { id: 'find-computer', label: 'Computer...', icon: '💻' }
-            ]
-        },
-        { id: 'help', label: 'Help', icon: '❓' },
-        { id: 'run', label: 'Run...', icon: <img src={runIcon} alt="Run" /> },
-        { type: 'separator' },
-        { id: 'shutdown', label: 'Shut Down...', icon: '⏻' }
-    ];
+const MENU_ITEMS = [
+    {
+        id: 'programs',
+        label: 'Programs',
+        icon: <img src={programsIcon} alt="" />,
+        hasSubmenu: true,
+        submenu: [
+            appItem('notepad', 'notepad'),
+            appItem('wordpad', 'wordpad'),
+            appItem('internet-explorer', 'internetExplorer'),
+            appItem('calculator', 'calculator'),
+            appItem('explorer-shortcut', 'windowsExplorer'),
+            appItem('welcome', 'welcome'),
+            {
+                id: 'games',
+                label: 'Games',
+                icon: <img src={gamesIcon} alt="" className="menu-icon--large" />,
+                hasSubmenu: true,
+                submenu: [
+                    appItem('solitaire', 'solitaire', "Solitaire '95 (Microsoft Store)"),
+                    appItem('minesweeper', 'minesweeper', 'Minesweeper (Microsoft Store)')
+                ]
+            },
+            { type: 'separator' },
+            appItem('about-me', 'aboutMe'),
+            appItem('projects', 'projects', 'My Projects'),
+            appItem('contact', 'contact', 'Contact'),
+            appItem('skills', 'skills')
+        ]
+    },
+    // Documents only shows once a resume PDF is set in src/config/profile.js
+    ...(PROFILE_LINKS.resume ? [{
+        id: 'documents',
+        label: 'Documents',
+        icon: <img src={documentsFolderIcon} alt="" />,
+        hasSubmenu: true,
+        submenu: [
+            { id: 'resume', label: 'Resume.doc', icon: <img src={resumeIcon} alt="" /> }
+        ]
+    }] : []),
+    {
+        id: 'settings',
+        label: 'Settings',
+        icon: <img src={settingsIcon} alt="" />,
+        hasSubmenu: true,
+        submenu: [
+            appItem('control-panel', 'controlPanel'),
+            appItem('printers', 'printers')
+        ]
+    },
+    {
+        id: 'find',
+        label: 'Find',
+        icon: <img src={findIcon} alt="" />,
+        hasSubmenu: true,
+        submenu: [
+            appItem('find-files', 'windowsExplorer', 'Files or Folders...'),
+            appItem('find-computer', 'myComputer', 'Computer...')
+        ]
+    },
+    { ...appItem('help', 'help', 'Help'), icon: <img src={helpIcon} alt="" /> },
+    appItem('run', 'run', 'Run...'),
+    { type: 'separator' },
+    { id: 'shutdown', label: 'Shut Down...', icon: <img src={shutDownIcon} alt="" /> }
+];
 
-    // Portfolio-specific items to add to Programs
-    const portfolioItems = [
-        { type: 'separator' },
-        { id: 'about-me', label: 'About Me', icon: '👤' },
-        { id: 'projects', label: 'My Projects', icon: '💼' },
-        { id: 'contact', label: 'Contact', icon: '📧' },
-        { id: 'skills', label: 'Skills', icon: '🛠️' }
-    ];
+// The Start menu sits this far above the bottom of the screen (StartMenu.scss).
+const MENU_BOTTOM_GAP = 30;
 
-    // Add portfolio items to Programs submenu
-    if (menuItems[0].submenu) {
-        menuItems[0].submenu.push(...portfolioItems);
-    }
+// One fly-out menu. It opens level with the item that owns it, as in Windows
+// 95, and is then nudged up (or left) just far enough to stay on screen, so a
+// long menu such as Programs or Games is never cut off by the Taskbar.
+const Submenu = ({ level, children }) => {
+    const ref = useRef(null);
+    const [shift, setShift] = useState(null);
 
-    // Click-away handled via overlay element
-    useEffect(() => {
-        return undefined;
+    useLayoutEffect(() => {
+        const el = ref.current;
+        if (!el) return;
+        const rect = el.getBoundingClientRect();
+        const limit = window.innerHeight - MENU_BOTTOM_GAP;
+        // While the Start menu is still sliding in, everything inside it is
+        // drawn a few pixels low. Take that out of the measurement.
+        const menu = el.closest('.start-menu');
+        const drift = menu ? Math.max(0, menu.getBoundingClientRect().bottom - limit) : 0;
+        const overflowY = rect.bottom - drift - limit;
+        const overflowX = rect.right - window.innerWidth;
+        const up = overflowY > 0 ? Math.min(overflowY, Math.max(0, rect.top - drift)) : 0;
+        const left = overflowX > 0 ? Math.min(overflowX, Math.max(0, rect.left)) : 0;
+        if (up > 0 || left > 0) setShift({ up, left });
     }, []);
+
+    return (
+        <div
+            ref={ref}
+            className={`submenu level-${level}`}
+            style={shift ? { top: -2 - shift.up, left: `calc(100% - ${shift.left}px)` } : undefined}
+            onMouseDown={(e) => {
+                e.stopPropagation();
+                if (e.nativeEvent && typeof e.nativeEvent.stopPropagation === 'function') {
+                    e.nativeEvent.stopPropagation();
+                }
+            }}
+        >
+            {children}
+        </div>
+    );
+};
+
+const StartMenu = ({ isOpen, onClose, onOpenWindow, onShutDown }) => {
+    const [activeSubmenuByLevel, setActiveSubmenuByLevel] = useState({});
+
+    // Forget which submenus were open whenever the menu closes, so it always
+    // reopens at the top level.
+    useEffect(() => {
+        if (!isOpen) setActiveSubmenuByLevel({});
+    }, [isOpen]);
 
     const handleItemClick = (item, event) => {
         // If item has submenu, don't close menu, just show submenu
@@ -108,190 +147,25 @@ const StartMenu = ({ isOpen, onClose, onOpenWindow }) => {
             return;
         }
 
-        // Handle special cases
+        // Shut Down... opens the "Shut Down Windows" box (see App.jsx)
         if (item.id === 'shutdown') {
-            if (window.confirm('Are you sure you want to shut down Windows 95?')) {
-                alert('It is now safe to turn off your computer.');
-                // Could add a fun shutdown animation here
-            }
+            onClose();
+            if (onShutDown) onShutDown();
+            return;
+        }
+
+        // Resume opens the PDF in a new tab
+        if (item.id === 'resume') {
+            window.open(PROFILE_LINKS.resume, '_blank', 'noopener,noreferrer');
             onClose();
             return;
         }
 
-        // Handle I.E. item
-        if (item.id === 'internet-explorer') {
-            onOpenWindow({
-                id: 'internetExplorerWindow',
-                title: 'Internet Explorer',
-                icon: ieIcon,
-                contentType: 'component',
-                contentComponent: InternetExplorer,
-                defaultPosition: { x: 100, y: 100 },
-                width: 800,
-                height: 600
-            });
-            onClose();
-            return;
+        // Everything else opens a program from the app list
+        if (item.appId) {
+            onOpenWindow(appWindow(item.appId));
         }
-
-        // Handle Notepad item
-        if (item.id === 'notepad') {
-            onOpenWindow({
-                id: 'notepadWindow',
-                title: 'Notepad',
-                icon: notepadIcon,
-                contentType: 'component',
-                contentComponent: Notepad,
-                defaultPosition: { x: 100, y: 180 },
-                width: 600,
-                height: 450
-            });
-            onClose();
-            return;
-        }
-
-        // Handle Calculator item
-        if (item.id === 'calculator') {
-            onOpenWindow({
-                id: 'calculatorWindow',
-                title: 'Calculator',
-                icon: calculatorIcon,
-                contentType: 'component',
-                contentComponent: Calculator,
-                defaultPosition: { x: 120, y: 120 },
-                width: 320,
-                height: 380
-            });
-            onClose();
-            return;
-        }
-
-        // Handle Windows Explorer
-        if (item.id === 'explorer-shortcut') {
-            onOpenWindow({
-                id: 'windowsExplorerWindow',
-                title: 'Windows Explorer',
-                icon: windowsExplorerIcon,
-                contentType: 'component',
-                contentComponent: require('../../../apps/WindowsExplorer/WindowsExplorer').default,
-                defaultPosition: { x: 200, y: 120 },
-                width: 680,
-                height: 480
-            });
-            onClose();
-            return;
-        }
-
-        // Handle Run dialog
-        if (item.id === 'run') {
-            onOpenWindow({
-                id: 'runDialogWindow',
-                title: 'Run',
-                icon: runIcon,
-                contentType: 'component',
-                contentComponent: Run,
-                width: 420,
-                height: 160
-            });
-            onClose();
-            return;
-        }
-
-        // Handle portfolio items
-        if (item.id === 'about-me') {
-            onOpenWindow({
-                id: 'aboutMeWindow',
-                title: 'About Me',
-                contentType: 'component',
-                contentComponent: AboutMe,
-                defaultPosition: { x: 150, y: 100 },
-                width: 500,
-                height: 400
-            });
-            onClose();
-            return;
-        }
-
-        // Games → Solitaire: open info window with link to store
-        if (item.id === 'solitaire') {
-            onOpenWindow({
-                id: 'solitaireInfoWindow',
-                title: "Solitaire '95",
-                icon: solitaireIcon,
-                contentType: 'component',
-                contentComponent: SolitaireInfo,
-                defaultPosition: { x: 160, y: 140 },
-                width: 420,
-                height: 260
-            });
-            onClose();
-            return;
-        }
-
-        // Games → Minesweeper: open info window with link to store
-        if (item.id === 'minesweeper') {
-            onOpenWindow({
-                id: 'minesweeperInfoWindow',
-                title: 'Minesweeper',
-                icon: minesweeperIcon,
-                contentType: 'component',
-                contentComponent: MinesweeperInfo,
-                defaultPosition: { x: 180, y: 160 },
-                width: 420,
-                height: 260
-            });
-            onClose();
-            return;
-        }
-
-        if (item.id === 'projects') {
-            onOpenWindow({
-                id: 'projectsWindow',
-                title: 'My Projects',
-                contentType: 'component',
-                contentComponent: Projects,
-                defaultPosition: { x: 200, y: 150 },
-                width: 600,
-                height: 500
-            });
-            onClose();
-            return;
-        }
-
-        if (item.id === 'contact') {
-            onOpenWindow({
-                id: 'contactWindow',
-                title: 'Contact',
-                contentType: 'component',
-                contentComponent: Contact,
-                defaultPosition: { x: 250, y: 200 },
-                width: 500,
-                height: 400
-            });
-            onClose();
-            return;
-        }
-
-        if (item.id === 'skills') {
-            onOpenWindow({
-                id: 'skillsWindow',
-                title: 'Skills',
-                contentType: 'text',
-                content: 'Skills and Technologies:\n\n• JavaScript / TypeScript\n• React / Redux\n• Node.js\n• HTML5 / CSS3 / SASS\n• Git / GitHub\n• And more...',
-                defaultPosition: { x: 300, y: 250 },
-                width: 400,
-                height: 350
-            });
-            onClose();
-            return;
-        }
-
-        // Handle other items
-        if (!item.hasSubmenu) {
-            // For now, just show a message
-            alert(`Opening ${item.label}...`);
-            onClose();
-        }
+        onClose();
     };
 
     const handleMouseEnter = (item, level) => {
@@ -331,17 +205,9 @@ const StartMenu = ({ isOpen, onClose, onOpenWindow }) => {
                 {item.hasSubmenu && <span className="submenu-arrow">▶</span>}
 
                 {item.hasSubmenu && isActiveAtLevel && item.submenu && (
-                    <div
-                        className={`submenu level-${level + 1}`}
-                        onMouseDown={(e) => {
-                            e.stopPropagation();
-                            if (e.nativeEvent && typeof e.nativeEvent.stopPropagation === 'function') {
-                                e.nativeEvent.stopPropagation();
-                            }
-                        }}
-                    >
+                    <Submenu level={level + 1}>
                         {item.submenu.map((subItem, subIndex) => renderMenuItem(subItem, level + 1, subIndex))}
-                    </div>
+                    </Submenu>
                 )}
             </div>
         );
@@ -354,7 +220,6 @@ const StartMenu = ({ isOpen, onClose, onOpenWindow }) => {
             <div className="start-menu-overlay" onMouseDown={onClose} />
             <div
                 className="start-menu"
-                ref={menuRef}
                 onMouseDown={(e) => {
                     e.stopPropagation();
                     if (e.nativeEvent && typeof e.nativeEvent.stopPropagation === 'function') {
@@ -369,7 +234,7 @@ const StartMenu = ({ isOpen, onClose, onOpenWindow }) => {
                     </div>
                 </div>
                 <div className="start-menu-content">
-                    {menuItems.map((item, idx) => renderMenuItem(item, 0, idx))}
+                    {MENU_ITEMS.map((item, idx) => renderMenuItem(item, 0, idx))}
                 </div>
             </div>
         </>

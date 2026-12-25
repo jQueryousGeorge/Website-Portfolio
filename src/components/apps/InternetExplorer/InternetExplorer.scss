@@ -23,7 +23,7 @@
     border-top-color: vars.$button-highlight;
     border-right-color: vars.$button-dark-shadow;
     border-bottom-color: vars.$button-dark-shadow;
-    cursor: pointer;
+    cursor: var(--cursor-hand, pointer);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -60,7 +60,7 @@
     border-bottom-color: vars.$button-highlight;
     background-color: white;
     font-family: 'MS Sans Serif', sans-serif;
-    font-size: 11px;
+    font-size: 12px;
     outline: none;
 
     &:focus {
@@ -77,9 +77,9 @@
     border-top-color: vars.$button-highlight;
     border-right-color: vars.$button-dark-shadow;
     border-bottom-color: vars.$button-dark-shadow;
-    cursor: pointer;
+    cursor: var(--cursor-hand, pointer);
     font-family: 'MS Sans Serif', sans-serif;
-    font-size: 11px;
+    font-size: 12px;
     user-select: none;
 
     &:hover {

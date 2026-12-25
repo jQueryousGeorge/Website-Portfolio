@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import './Contact.scss';
-import githubIcon from '../../../src/assets/icons/icons8-github-16.png';
-import linkedinIcon from '../../../src/assets/icons/icons8-linkedin-16.png';
+import githubIcon from '../../assets/icons/github_16.png';
+import linkedinIcon from '../../assets/icons/linkedin_16.png';
+import { PROFILE_LINKS } from '../../config/profile';
 
 const INITIAL_FORM_DATA = {
   name: '',
@@ -86,7 +87,8 @@ const Contact = () => {
     setStatus('sending');
 
     try {
-      const FORMSPREE_URL = process.env.REACT_APP_FORMSPREE_ENDPOINT;
+      // Public form address, used when the build doesn't set its own.
+      const FORMSPREE_URL = process.env.REACT_APP_FORMSPREE_ENDPOINT || 'https://formspree.io/f/xyzapnrj';
       const response = await fetch(FORMSPREE_URL, {
         method: 'POST',
         headers: {
@@ -159,6 +161,9 @@ const Contact = () => {
             onChange={handleChange}
             tabIndex="-1"
             autoComplete="off"
+            data-1p-ignore="true"
+            data-lpignore="true"
+            data-bwignore="true"
             placeholder="Leave this field empty"
           />
         </div>
@@ -174,6 +179,9 @@ const Contact = () => {
             required
             disabled={status === 'sending'}
             autoComplete="name"
+            data-1p-ignore="true"
+            data-lpignore="true"
+            data-bwignore="true"
             maxLength={CONSTRAINTS.nameMax}
             placeholder="Your Name"
             aria-invalid={Boolean(errors.name)}
@@ -195,6 +203,9 @@ const Contact = () => {
             required
             disabled={status === 'sending'}
             autoComplete="email"
+            data-1p-ignore="true"
+            data-lpignore="true"
+            data-bwignore="true"
             maxLength={CONSTRAINTS.emailMax}
             placeholder="your.email@example.com"
             aria-invalid={Boolean(errors.email)}
@@ -214,6 +225,9 @@ const Contact = () => {
             onChange={handleChange}
             required
             rows="6"
+            data-1p-ignore="true"
+            data-lpignore="true"
+            data-bwignore="true"
             disabled={status === 'sending'}
             maxLength={CONSTRAINTS.messageMax}
             placeholder="Type your message here..."
@@ -237,32 +251,28 @@ const Contact = () => {
       <div className="contact-footer">
         <p className="footer-text">Or find me on:</p>
         <div className="social-links">
-          <a 
-            href="https://linkedin.com/in/your-profile" 
-            target="_blank" 
-            rel="noopener noreferrer"
-            className="social-link linkedin"
-          >
-            <img 
-                src={linkedinIcon}
-                alt="LinkedIn Social Platform Icon Image Placeholder for hyperlink"
-                className='social-icon'
-            />
-            LinkedIn
-          </a>
-          <a 
-            href="https://github.com/your-username" 
-            target="_blank" 
-            rel="noopener noreferrer"
-            className="social-link github"
-          >
-            <img 
-                src={githubIcon} 
-                alt="GitHub Social Platform Icon Image Placeholder for hyperlink"
-                className='social-icon' 
-            />
-            GitHub
-          </a>
+          {PROFILE_LINKS.linkedin && (
+            <a
+              href={PROFILE_LINKS.linkedin}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="social-link linkedin"
+            >
+              <img src={linkedinIcon} alt="" className='social-icon' />
+              LinkedIn
+            </a>
+          )}
+          {PROFILE_LINKS.github && (
+            <a
+              href={PROFILE_LINKS.github}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="social-link github"
+            >
+              <img src={githubIcon} alt="" className='social-icon' />
+              GitHub
+            </a>
+          )}
         </div>
       </div>
     </div>

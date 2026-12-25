@@ -4,6 +4,7 @@ import './Window.scss';
 const Window = ({
     children,
     title = 'Untitled',
+    icon = null,
     isActive = false,
     onClose,
     onFocus,
@@ -106,6 +107,7 @@ const Window = ({
                 onDoubleClick={handleTitleBarDoubleClick}
                 ref={titleBarRef}
             >
+                {icon && <img className="title-bar-icon" src={icon} alt="" draggable={false} />}
                 <div className="title-bar-text">{title}</div>
                 <div className="title-bar-controls">
                     <button

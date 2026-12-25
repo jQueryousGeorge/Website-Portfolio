@@ -4,12 +4,14 @@ import StartButton from "./components/StartButton/StartButton";
 import StartMenu from "./components/StartMenu/StartMenu";
 import SystemTray from "./components/SystemTray/SystemTray";
 import wmvIcon from '../../assets/icons/windows_media_viewer.ico';
-import ieIcon from '../../assets/icons/internet_explorer.ico';
-import windowsExplorerIcon from '../../assets/icons/windows_explorer.ico';
-import InternetExplorer from '../apps/InternetExplorer/InternetExplorer';
-import WindowsExplorer from '../apps/WindowsExplorer/WindowsExplorer';
+import resumeIcon from '../../assets/icons/win95/resume.png';
+import { APPS, appWindow } from '../../config/apps';
+import { PROFILE_LINKS, openResume } from '../../config/profile';
 
-const Taskbar = ({ openWindows = {}, onOpenWindow, onWindowFocus, onMinimizeWindow, onCloseWindow, activeWindowId }) => {
+const ieIcon = APPS.internetExplorer.icon;
+const windowsExplorerIcon = APPS.windowsExplorer.icon;
+
+const Taskbar = ({ openWindows = {}, onOpenWindow, onWindowFocus, onMinimizeWindow, onCloseWindow, onShutDown, activeWindowId }) => {
     const [startMenuOpen, setStartMenuOpen] = useState(false);
     const [contextMenu, setContextMenu] = useState({ visible: false, x: 0, y: 0, windowId: null, anchor: null, arrowOffset: 0 });
     const menuRef = useRef(null);
@@ -137,37 +139,15 @@ const Taskbar = ({ openWindows = {}, onOpenWindow, onWindowFocus, onMinimizeWind
         }
     }, [contextMenu.visible, focusedIndex]);
 
-    const openPinnedIE = () => {
-        onOpenWindow({
-            id: 'internetExplorerWindow',
-            title: 'Internet Explorer',
-            icon: ieIcon,
-            contentType: 'component',
-            contentComponent: InternetExplorer,
-            defaultPosition: { x: 80, y: 80 },
-            width: 800,
-            height: 600
-        });
-    };
-
-    const openPinnedExplorer = () => {
-        onOpenWindow({
-            id: 'windowsExplorerWindow',
-            title: 'Windows Explorer',
-            icon: windowsExplorerIcon,
-            contentType: 'component',
-            contentComponent: WindowsExplorer,
-            defaultPosition: { x: 120, y: 120 },
-            width: 680,
-            height: 480
-        });
-    };
+    const openPinnedIE = () => onOpenWindow(appWindow('internetExplorer'));
+    const openPinnedExplorer = () => onOpenWindow(appWindow('windowsExplorer'));
 
     return (
         <>
             <StartMenu 
                 isOpen={startMenuOpen}
                 onClose={() => setStartMenuOpen(false)}
+                onShutDown={onShutDown}
                 onOpenWindow={(windowData) => {
                     onOpenWindow(windowData);
                     setStartMenuOpen(false);
@@ -186,6 +166,12 @@ const Taskbar = ({ openWindows = {}, onOpenWindow, onWindowFocus, onMinimizeWind
                     <button className="taskbar-pin-button" title="Windows Explorer" onClick={openPinnedExplorer}>
                         <img src={windowsExplorerIcon} alt="Explorer" />
                     </button>
+                    {/* Only shown once a resume PDF is set in config/profile.js */}
+                    {PROFILE_LINKS.resume && (
+                        <button className="taskbar-pin-button" title="Resume (opens the PDF in a new tab)" onClick={openResume}>
+                            <img src={resumeIcon} alt="Resume" />
+                        </button>
+                    )}
                 </div>
 
                 <div className="taskbar-windows">
@@ -198,7 +184,7 @@ const Taskbar = ({ openWindows = {}, onOpenWindow, onWindowFocus, onMinimizeWind
                             title={window.title}
                         >
                             <span className="window-icon">
-                                {window.icon ? <img src={window.icon} alt="icon" /> : window.title?.startsWith('WMV') ? <img src={wmvIcon} alt="WMV" /> : '📄'}
+                                {(window.smallIcon || window.icon) ? <img src={window.smallIcon || window.icon} alt="" /> : window.title?.startsWith('WMV') ? <img src={wmvIcon} alt="WMV" /> : '📄'}
                             </span>
                             <span className="window-title">{window.title}</span>
                         </button>

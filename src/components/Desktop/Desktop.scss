@@ -1,11 +1,28 @@
-@use 'src/styles/variables' as vars;
+@use '../../styles/variables' as vars;
 
 .desktop {
-    background-color: vars.$desktop-teal;
+    // Control Panel > Display sets --desktop-bg to one of a fixed list of colours
+    background-color: var(--desktop-bg, #{vars.$desktop-teal});
+    // ...and --desktop-wallpaper to one of a fixed list of bundled pictures
+    background-image: var(--desktop-wallpaper, none);
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
     height: 100vh;
+    height: 100dvh; // keeps the taskbar visible under mobile browser toolbars
     width: 100vw;
     position: relative;
     overflow: hidden;
     margin: 0;
     padding: 0;
+}
+
+// Icons run top to bottom and wrap into a second column on short screens,
+// so none are hidden behind the taskbar.
+.desktop-icons-container {
+    display: flex;
+    flex-direction: column;
+    flex-wrap: wrap;
+    align-content: flex-start;
+    height: calc(100% - 30px);
 }

@@ -1,19 +1,17 @@
 import React, { useState, useRef, useEffect } from 'react';
 import './Run.scss';
-import winverImg from '../../../assets/icons/winver_win_95.png';
-import WindowsMediaViewer from '../WindowsMediaViewer/WindowsMediaViewer';
-import wmvIcon from '../../../assets/icons/windows_media_viewer.ico';
-import { initialDesktopIcons } from '../../../config/desktopIcons';
-import { APPS_FOLDER_SHORTCUTS } from '../AppsFolder/AppsFolder';
-import MinesweeperInfo from '../MinesweeperInfo/MinesweeperInfo';
-import SolitaireInfo from '../SolitaireInfo/SolitaireInfo';
-import minesweeperIcon from '../../../assets/icons/minesweeper.ico';
-import solitaireIcon from '../../../assets/icons/solitaire.ico';
+import errorIcon from '../../../assets/icons/shut_down.png';
+import runDialogIcon from '../../../assets/icons/win95/run_dialog.png';
+import { NO_AUTOFILL } from '../../../config/legal';
+import { RUN_COMMANDS_FILE_NAME, appWindow } from '../../../config/apps';
+import { PROFILE_LINKS } from '../../../config/profile';
+import { MAX_COMMAND_LENGTH, resolveRunCommand } from '../../../config/runCommands';
 
+// The Run box. It can only open what is listed in config/runCommands.js: the
+// typed text is looked up in that list and is never executed.
 const Run = ({ onCloseWindow, onOpenWindow }) => {
     const [command, setCommand] = useState('');
-    const [dialog, setDialog] = useState(null); // 'winver' | 'error' | null
-    const [badCommand, setBadCommand] = useState('');
+    const [badCommand, setBadCommand] = useState(null); // text of a command that was not found
     const inputRef = useRef(null);
 
     useEffect(() => {
@@ -21,110 +19,23 @@ const Run = ({ onCloseWindow, onOpenWindow }) => {
         if (inputRef.current) inputRef.current.focus();
     }, []);
 
+    const close = () => { if (onCloseWindow) onCloseWindow(); };
+
     const handleOK = () => {
         const value = (command || '').trim();
-        if (value.toLowerCase() === 'winver') {
-            // Launch Windows Media Viewer with the winver image
-            if (onOpenWindow) {
-                onOpenWindow({
-                    id: 'wmvWinverWindow',
-                    title: 'Windows Media Viewer',
-                    icon: wmvIcon,
-                    contentType: 'component',
-                    contentComponent: () => <WindowsMediaViewer src={winverImg} alt="About Windows 95" />,
-                    width: 360,
-                    height: 280
-                });
-            }
-            if (onCloseWindow) onCloseWindow();
-        } else {
-            // Support launching any desktop app via <name>.exe
-            const lower = value.toLowerCase();
-            if (!lower.endsWith('.exe')) {
-                setBadCommand(value);
-                setDialog('error');
-                return;
-            }
+        const match = resolveRunCommand(value);
 
-            const rawName = lower.slice(0, -4); // strip .exe
-            const normalize = (s) => (s || '')
-                .toLowerCase()
-                .replace(/[^a-z0-9]/g, ''); // remove spaces, hyphens, punctuation
-
-            const target = normalize(rawName);
-
-            let matchedIcon = null;
-            const searchPool = [
-                ...initialDesktopIcons,
-                ...APPS_FOLDER_SHORTCUTS.map(s => ({
-                    id: s.id,
-                    label: s.name,
-                    image: s.icon,
-                    windowId: s.id,
-                    contentType: 'component',
-                    contentComponent: s.component,
-                    defaultPosition: s.defaultPosition,
-                    width: s.width,
-                    height: s.height
-                }))
-            ];
-
-            for (const icon of searchPool) {
-                const byLabel = normalize(icon.label);
-                const byId = normalize(icon.id);
-                const byWindowId = normalize(icon.windowId);
-                if (target === byLabel || target === byId || target === byWindowId) {
-                    matchedIcon = icon;
-                    break;
-                }
-            }
-
-            if (matchedIcon && onOpenWindow) {
-                onOpenWindow({
-                    id: matchedIcon.windowId,
-                    title: matchedIcon.label,
-                    icon: matchedIcon.image,
-                    contentType: matchedIcon.contentType,
-                    content: matchedIcon.content,
-                    contentComponent: matchedIcon.contentComponent,
-                    defaultPosition: matchedIcon.defaultPosition,
-                    width: matchedIcon.width || 400,
-                    height: matchedIcon.height || 300
-                });
-                if (onCloseWindow) onCloseWindow();
-            } else {
-                // Fall back to Start Menu-only entries (e.g., Games)
-                const startMenuLaunchers = {
-                    minesweeper: () => onOpenWindow && onOpenWindow({
-                        id: 'minesweeperInfoWindow',
-                        title: 'Minesweeper',
-                        icon: minesweeperIcon,
-                        contentType: 'component',
-                        contentComponent: MinesweeperInfo,
-                        width: 420,
-                        height: 260
-                    }),
-                    solitaire: () => onOpenWindow && onOpenWindow({
-                        id: 'solitaireInfoWindow',
-                        title: "Solitaire '95",
-                        icon: solitaireIcon,
-                        contentType: 'component',
-                        contentComponent: SolitaireInfo,
-                        width: 420,
-                        height: 260
-                    })
-                };
-
-                const starter = startMenuLaunchers[target];
-                if (starter) {
-                    starter();
-                    if (onCloseWindow) onCloseWindow();
-                } else {
-                    setBadCommand(value);
-                    setDialog('error');
-                }
-            }
+        if (!match) {
+            setBadCommand(value);
+            return;
         }
+
+        if (match.type === 'action' && match.action === 'resume') {
+            window.open(PROFILE_LINKS.resume, '_blank', 'noopener,noreferrer');
+        } else if (match.type === 'app' && onOpenWindow) {
+            onOpenWindow(appWindow(match.appId));
+        }
+        close();
     };
 
     const handleKeyDown = (e) => {
@@ -133,9 +44,17 @@ const Run = ({ onCloseWindow, onOpenWindow }) => {
         }
     };
 
+    const showCommandsFile = () => {
+        setBadCommand(null);
+        if (onOpenWindow) onOpenWindow(appWindow('runCommandsFile'));
+    };
+
     return (
         <div className="run-container">
-            <div className="run-title">Type the name of a program, folder, or document, and Windows will open it for you.</div>
+            <div className="run-intro">
+                <img className="run-icon" src={runDialogIcon} alt="" />
+                <div className="run-title">Type the name of a program, folder, or document, and Windows will open it for you.</div>
+            </div>
             <div className="run-row">
                 <label className="run-label" htmlFor="run-input">Open:</label>
                 <input
@@ -143,6 +62,8 @@ const Run = ({ onCloseWindow, onOpenWindow }) => {
                     ref={inputRef}
                     className="run-input"
                     value={command}
+                    maxLength={MAX_COMMAND_LENGTH}
+                    {...NO_AUTOFILL}
                     onChange={(e) => setCommand(e.target.value)}
                     onKeyDown={handleKeyDown}
                 />
@@ -150,19 +71,20 @@ const Run = ({ onCloseWindow, onOpenWindow }) => {
             </div>
             <div className="run-actions">
                 <button className="win95-button" onClick={handleOK}>OK</button>
-                <button className="win95-button" onClick={() => onCloseWindow && onCloseWindow()}>Cancel</button>
+                <button className="win95-button" onClick={close}>Cancel</button>
                 <button className="win95-button" disabled>Browse...</button>
             </div>
 
-            {dialog === 'winver' && null}
-
-            {dialog === 'error' && (
-                <div className="modal-overlay" onClick={() => setDialog(null)}>
-                    <div className="modal warning" onClick={(e) => e.stopPropagation()}>
-                        <div className="warning-icon">✖</div>
-                        <div className="warning-text">Windows cannot find '{badCommand || ''}'. Please try running an app name on the Desktop + .exe (e.g., 'Notepad.exe') or 'winver' into the Run box.</div>
+            {badCommand !== null && (
+                <div className="modal-overlay" onClick={() => setBadCommand(null)}>
+                    <div className="modal warning" role="alertdialog" aria-label="Run error" onClick={(e) => e.stopPropagation()}>
+                        <img className="warning-icon" src={errorIcon} alt="" />
+                        <div className="warning-text">
+                            Windows cannot find '{badCommand}'. Every command is listed in {RUN_COMMANDS_FILE_NAME} (Windows Explorer &gt; Computer Files).
+                        </div>
                         <div className="modal-actions">
-                            <button className="win95-button" onClick={() => setDialog(null)}>OK</button>
+                            <button className="win95-button" onClick={() => setBadCommand(null)}>OK</button>
+                            <button className="win95-button" onClick={showCommandsFile}>Show commands</button>
                         </div>
                     </div>
                 </div>
@@ -172,5 +94,3 @@ const Run = ({ onCloseWindow, onOpenWindow }) => {
 };
 
 export default Run;
-
-
