@@ -39,3 +39,6 @@ Thumbs.db
 # Visual Studio workspace
 .vs/
 
+
+# Claude Code notes, kept on this computer only
+CLAUDE.md
