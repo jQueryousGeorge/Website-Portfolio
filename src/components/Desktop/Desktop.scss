@@ -3,6 +3,11 @@
 .desktop {
     // Control Panel > Display sets --desktop-bg to one of a fixed list of colours
     background-color: var(--desktop-bg, #{vars.$desktop-teal});
+    // ...and --desktop-wallpaper to one of a fixed list of bundled pictures
+    background-image: var(--desktop-wallpaper, none);
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
     height: 100vh;
     height: 100dvh; // keeps the taskbar visible under mobile browser toolbars
     width: 100vw;

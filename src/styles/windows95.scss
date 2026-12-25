@@ -32,9 +32,9 @@
   background-color: vars.$window-gray;
   @include win95-border-outset;
   font-family: 'MS Sans Serif', sans-serif;
-  font-size: 11px;
+  font-size: 12px;
   padding: 4px 8px;
-  cursor: pointer;
+  cursor: var(--cursor-hand, pointer);
   user-select: none;
   
   &:active {

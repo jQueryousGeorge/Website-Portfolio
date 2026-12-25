@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import '../shared/Win95Controls.scss';
 import './ControlPanel.scss';
-import speakerIcon from '../../../assets/icons/win95/sounds_16.png';
+import soundFileIcon from '../../../assets/icons/sound_event_cd.ico';
 import { SOUNDS, playSound, stopSound } from '../../../utils/sounds';
 
 const SOUND_NAMES = Object.keys(SOUNDS);
@@ -29,7 +29,7 @@ const Sounds = ({ onCloseWindow }) => {
                             onClick={() => setSelected(name)}
                             onDoubleClick={() => playSound(name)}
                         >
-                            <img className="sounds-speaker" src={speakerIcon} alt="" />
+                            <img className="sounds-speaker" src={soundFileIcon} alt="" />
                             {SOUNDS[name].label}
                         </button>
                     ))}

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useLayoutEffect, useRef } from 'react';
 import './StartMenu.scss';
 import { PROFILE_LINKS } from '../../../../config/profile';
 import { APPS, appLabel, appWindow } from '../../../../config/apps';
@@ -88,6 +88,49 @@ const MENU_ITEMS = [
     { id: 'shutdown', label: 'Shut Down...', icon: <img src={shutDownIcon} alt="" /> }
 ];
 
+// The Start menu sits this far above the bottom of the screen (StartMenu.scss).
+const MENU_BOTTOM_GAP = 30;
+
+// One fly-out menu. It opens level with the item that owns it, as in Windows
+// 95, and is then nudged up (or left) just far enough to stay on screen, so a
+// long menu such as Programs or Games is never cut off by the Taskbar.
+const Submenu = ({ level, children }) => {
+    const ref = useRef(null);
+    const [shift, setShift] = useState(null);
+
+    useLayoutEffect(() => {
+        const el = ref.current;
+        if (!el) return;
+        const rect = el.getBoundingClientRect();
+        const limit = window.innerHeight - MENU_BOTTOM_GAP;
+        // While the Start menu is still sliding in, everything inside it is
+        // drawn a few pixels low. Take that out of the measurement.
+        const menu = el.closest('.start-menu');
+        const drift = menu ? Math.max(0, menu.getBoundingClientRect().bottom - limit) : 0;
+        const overflowY = rect.bottom - drift - limit;
+        const overflowX = rect.right - window.innerWidth;
+        const up = overflowY > 0 ? Math.min(overflowY, Math.max(0, rect.top - drift)) : 0;
+        const left = overflowX > 0 ? Math.min(overflowX, Math.max(0, rect.left)) : 0;
+        if (up > 0 || left > 0) setShift({ up, left });
+    }, []);
+
+    return (
+        <div
+            ref={ref}
+            className={`submenu level-${level}`}
+            style={shift ? { top: -2 - shift.up, left: `calc(100% - ${shift.left}px)` } : undefined}
+            onMouseDown={(e) => {
+                e.stopPropagation();
+                if (e.nativeEvent && typeof e.nativeEvent.stopPropagation === 'function') {
+                    e.nativeEvent.stopPropagation();
+                }
+            }}
+        >
+            {children}
+        </div>
+    );
+};
+
 const StartMenu = ({ isOpen, onClose, onOpenWindow, onShutDown }) => {
     const [activeSubmenuByLevel, setActiveSubmenuByLevel] = useState({});
 
@@ -162,17 +205,9 @@ const StartMenu = ({ isOpen, onClose, onOpenWindow, onShutDown }) => {
                 {item.hasSubmenu && <span className="submenu-arrow">▶</span>}
 
                 {item.hasSubmenu && isActiveAtLevel && item.submenu && (
-                    <div
-                        className={`submenu level-${level + 1}`}
-                        onMouseDown={(e) => {
-                            e.stopPropagation();
-                            if (e.nativeEvent && typeof e.nativeEvent.stopPropagation === 'function') {
-                                e.nativeEvent.stopPropagation();
-                            }
-                        }}
-                    >
+                    <Submenu level={level + 1}>
                         {item.submenu.map((subItem, subIndex) => renderMenuItem(subItem, level + 1, subIndex))}
-                    </div>
+                    </Submenu>
                 )}
             </div>
         );

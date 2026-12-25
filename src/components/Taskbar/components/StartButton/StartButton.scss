@@ -14,9 +14,9 @@
     
     padding: 0;
     font-family: "MS Sans Serif", sans-serif;
-    font-size: 11px;
+    font-size: 12px;
     font-weight: bold;
-    cursor: pointer;
+    cursor: var(--cursor-hand, pointer);
     
     display: inline-block;
     
@@ -41,4 +41,4 @@
     background-repeat: no-repeat;
     background-position: 2px 3px; // fine-tuned offset inside the raised frame
     image-rendering: pixelated;
-}
+}

@@ -4,7 +4,9 @@ import StartButton from "./components/StartButton/StartButton";
 import StartMenu from "./components/StartMenu/StartMenu";
 import SystemTray from "./components/SystemTray/SystemTray";
 import wmvIcon from '../../assets/icons/windows_media_viewer.ico';
+import resumeIcon from '../../assets/icons/win95/resume.png';
 import { APPS, appWindow } from '../../config/apps';
+import { PROFILE_LINKS, openResume } from '../../config/profile';
 
 const ieIcon = APPS.internetExplorer.icon;
 const windowsExplorerIcon = APPS.windowsExplorer.icon;
@@ -164,6 +166,12 @@ const Taskbar = ({ openWindows = {}, onOpenWindow, onWindowFocus, onMinimizeWind
                     <button className="taskbar-pin-button" title="Windows Explorer" onClick={openPinnedExplorer}>
                         <img src={windowsExplorerIcon} alt="Explorer" />
                     </button>
+                    {/* Only shown once a resume PDF is set in config/profile.js */}
+                    {PROFILE_LINKS.resume && (
+                        <button className="taskbar-pin-button" title="Resume (opens the PDF in a new tab)" onClick={openResume}>
+                            <img src={resumeIcon} alt="Resume" />
+                        </button>
+                    )}
                 </div>
 
                 <div className="taskbar-windows">

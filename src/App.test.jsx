@@ -1,5 +1,5 @@
 import React from 'react';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { render, screen, fireEvent, within } from '@testing-library/react';
 import App from './App';
 
 describe('App', () => {
@@ -17,6 +17,73 @@ describe('App', () => {
       'src',
       '/assets/images/headshot.jpg'
     );
+  });
+
+  test('About Me ends with quick links to the resume and Skills', () => {
+    const open = jest.spyOn(window, 'open').mockImplementation(() => null);
+    render(<App initialPhase="desktop" />);
+    fireEvent.doubleClick(screen.getByRole('button', { name: 'About Me' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Open My Resume' }));
+    expect(open).toHaveBeenCalledWith('/assets/Tyler-Skidmore-Resume.pdf', '_blank', 'noopener,noreferrer');
+    fireEvent.click(screen.getByRole('button', { name: 'Open My Skills' }));
+    expect(screen.getByRole('heading', { name: 'Skills' })).toBeInTheDocument();
+    open.mockRestore();
+  });
+
+  test('Projects ends with a button that opens Skills', () => {
+    render(<App initialPhase="desktop" />);
+    fireEvent.doubleClick(screen.getByRole('button', { name: 'Projects' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Open My Skills' }));
+    expect(screen.getByRole('heading', { name: 'Skills' })).toBeInTheDocument();
+  });
+
+  test('the Taskbar has a pinned Resume button', () => {
+    const open = jest.spyOn(window, 'open').mockImplementation(() => null);
+    render(<App initialPhase="desktop" />);
+    fireEvent.click(screen.getByRole('button', { name: 'Resume' }));
+    expect(open).toHaveBeenCalledWith('/assets/Tyler-Skidmore-Resume.pdf', '_blank', 'noopener,noreferrer');
+    open.mockRestore();
+  });
+
+  test('a single click selects a Desktop icon until it is opened or something else is clicked', () => {
+    render(<App initialPhase="desktop" />);
+    const icon = screen.getByRole('button', { name: 'Recycle Bin' });
+    fireEvent.click(icon);
+    expect(icon).toHaveClass('selected');
+    fireEvent.mouseDown(document.body);
+    expect(icon).not.toHaveClass('selected');
+    fireEvent.click(icon);
+    fireEvent.doubleClick(icon);
+    expect(icon).not.toHaveClass('selected');
+  });
+
+  test('opening a program that is already open brings its window to the front', () => {
+    render(<App initialPhase="desktop" />);
+    fireEvent.doubleClick(screen.getByRole('button', { name: 'Recycle Bin' }));
+    fireEvent.doubleClick(screen.getByRole('button', { name: 'About Me' }));
+    const zIndexOf = (title) => Number(
+      [...document.querySelectorAll('.window')].find((el) => within(el).queryAllByText(title).length > 0).style.zIndex
+    );
+    expect(zIndexOf('About Me')).toBeGreaterThan(zIndexOf('Recycle Bin'));
+    fireEvent.doubleClick(document.querySelector('.desktop-icon[aria-label="Recycle Bin"]'));
+    expect(zIndexOf('Recycle Bin')).toBeGreaterThan(zIndexOf('About Me'));
+  });
+
+  test('Display: picking a colour sets the wallpaper back to (None)', () => {
+    render(<App initialPhase="desktop" />);
+    fireEvent.doubleClick(screen.getByRole('button', { name: 'My Computer' }));
+    fireEvent.doubleClick(screen.getByRole('button', { name: 'Control Panel' }));
+    fireEvent.doubleClick(screen.getByRole('button', { name: 'Display' }));
+    fireEvent.click(screen.getByRole('option', { name: 'Clouds' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Apply' }));
+    expect(document.documentElement.style.getPropertyValue('--desktop-wallpaper')).not.toBe('');
+    fireEvent.click(screen.getByRole('option', { name: 'Eggplant' }));
+    expect(screen.getByRole('option', { name: '(None)' })).toHaveAttribute('aria-selected', 'true');
+    fireEvent.click(screen.getByRole('button', { name: 'Apply' }));
+    expect(document.documentElement.style.getPropertyValue('--desktop-wallpaper')).toBe('');
+    expect(document.documentElement.style.getPropertyValue('--desktop-bg')).toBe('#400040');
+    fireEvent.click(screen.getByRole('option', { name: 'Windows 95 Teal (default)' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Apply' }));
   });
 
   test('opens Projects with both project cards', () => {
@@ -53,8 +120,9 @@ describe('App', () => {
   test('My Computer holds every program', () => {
     render(<App initialPhase="desktop" />);
     fireEvent.doubleClick(screen.getByRole('button', { name: 'My Computer' }));
+    const folder = within(document.querySelector('.folder-view'));
     ['Skills', 'Control Panel', 'Printers', 'Calculator', 'Help'].forEach((name) => {
-      expect(screen.getByRole('button', { name })).toBeInTheDocument();
+      expect(folder.getByRole('button', { name })).toBeInTheDocument();
     });
     fireEvent.doubleClick(screen.getByRole('button', { name: 'Control Panel' }));
     expect(screen.getByRole('button', { name: 'Date/Time' })).toBeInTheDocument();
@@ -105,13 +173,13 @@ describe('App', () => {
     render(<App initialPhase="desktop" />);
     fireEvent.doubleClick(screen.getByRole('button', { name: 'Contact Me' }));
     expect(screen.getAllByText('Inbox - Microsoft Exchange').length).toBeGreaterThan(0);
-    const inbox = screen.getByRole('button', { name: 'Inbox' });
+    const inbox = screen.getByText('Inbox').closest('.exchange-folder');
     expect(inbox).toHaveClass('open', 'highlighted');
-    const outbox = screen.getByRole('button', { name: 'Outbox' });
+    // The other folders cannot be opened, so clicking one never moves the highlight
+    const outbox = screen.getByText('Outbox').closest('.exchange-folder');
     fireEvent.click(outbox);
-    expect(outbox).toHaveClass('highlighted');
-    expect(outbox).not.toHaveClass('open');
-    expect(inbox).toHaveClass('open');
+    expect(outbox).not.toHaveClass('highlighted');
+    expect(inbox).toHaveClass('open', 'highlighted');
     expect(screen.getByLabelText('Message:')).toBeInTheDocument();
   });
 
@@ -126,7 +194,7 @@ describe('App', () => {
   test('Help: Next walks the topics, wraps around, and Cancel closes Help', () => {
     render(<App initialPhase="desktop" />);
     fireEvent.click(screen.getByRole('button', { name: 'Start' }));
-    fireEvent.click(screen.getByText('Help'));
+    fireEvent.click(within(document.querySelector('.start-menu')).getByText('Help'));
     const topics = screen.getAllByRole('button').filter((button) => button.classList.contains('help-topic'));
     expect(topics[0]).toHaveClass('selected');
     const next = screen.getByRole('button', { name: 'Next' });
@@ -141,9 +209,9 @@ describe('App', () => {
   test('Help has an acknowledgement that the site is not affiliated with Microsoft', () => {
     render(<App initialPhase="desktop" />);
     fireEvent.click(screen.getByRole('button', { name: 'Start' }));
-    fireEvent.click(screen.getByText('Help'));
+    fireEvent.click(within(document.querySelector('.start-menu')).getByText('Help'));
     fireEvent.click(screen.getByText('About this site'));
-    expect(screen.getByText(/not affiliated with, sponsored by or endorsed by Microsoft/)).toBeInTheDocument();
+    expect(screen.getByText(/not affiliated with, sponsored by, or endorsed by Microsoft/)).toBeInTheDocument();
   });
 
   test('Welcome opens from its Desktop icon and Close closes it', () => {
@@ -156,7 +224,7 @@ describe('App', () => {
     expect(screen.queryByText('Did you know...')).not.toBeInTheDocument();
   });
 
-  test('Text Editor and Notepad both have File > Save As...', () => {
+  test('WordPad and Notepad both have File > Save As...', () => {
     render(<App initialPhase="desktop" />);
     fireEvent.click(screen.getByRole('button', { name: 'Start' }));
     fireEvent.click(screen.getByText('Run...'));
@@ -166,6 +234,28 @@ describe('App', () => {
     expect(screen.getByRole('textbox', { name: 'Document' })).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'File' }));
     expect(screen.getByRole('menuitem', { name: 'Save As...' })).toBeInTheDocument();
+    // The floppy-disk button on the toolbar saves too
+    expect(screen.getByRole('button', { name: 'Save' })).toBeInTheDocument();
+  });
+
+  test('Help is on the Desktop', () => {
+    render(<App initialPhase="desktop" />);
+    fireEvent.doubleClick(screen.getByRole('button', { name: 'Help' }));
+    expect(screen.getByRole('heading', { name: 'Welcome' })).toBeInTheDocument();
+  });
+
+  test('Control Panel > Display sets a wallpaper from the list', () => {
+    render(<App initialPhase="desktop" />);
+    fireEvent.click(screen.getByRole('button', { name: 'Start' }));
+    fireEvent.mouseEnter(screen.getByText('Settings'));
+    fireEvent.click(screen.getByText('Control Panel'));
+    fireEvent.doubleClick(screen.getByRole('button', { name: 'Display' }));
+    fireEvent.click(screen.getByRole('option', { name: 'Clouds' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Apply' }));
+    expect(document.documentElement.style.getPropertyValue('--desktop-wallpaper')).toMatch(/^url\(/);
+    fireEvent.click(screen.getByRole('option', { name: '(None)' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Apply' }));
+    expect(document.documentElement.style.getPropertyValue('--desktop-wallpaper')).toBe('');
   });
 
   test('the Taskbar tray shows only the clock', () => {

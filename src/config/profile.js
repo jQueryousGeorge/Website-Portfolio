@@ -17,3 +17,10 @@ export const PROFILE_LINKS = {
     // public/assets/ and set this to its path, e.g. '/assets/Tyler-Skidmore-Resume.pdf'.
     resume: '/assets/Tyler-Skidmore-Resume.pdf'
 };
+
+// Opens the resume PDF in a new browser tab. The address is the fixed one
+// above, never anything a visitor typed.
+export function openResume() {
+    if (!PROFILE_LINKS.resume) return;
+    window.open(PROFILE_LINKS.resume, '_blank', 'noopener,noreferrer');
+}

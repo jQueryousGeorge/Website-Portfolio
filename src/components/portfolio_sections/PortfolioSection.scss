@@ -6,12 +6,12 @@
     overflow: auto;
     padding: 16px;
     font-family: 'MS Sans Serif', sans-serif;
-    font-size: 11px;
+    font-size: 13px;
     line-height: 1.6;
     color: #000000;
     
     h2 {
-        font-size: 14px;
+        font-size: 16px;
         font-weight: bold;
         margin: 0 0 12px 0;
         padding-bottom: 4px;
@@ -19,7 +19,7 @@
     }
     
     h3, h4 {
-        font-size: 12px;
+        font-size: 14px;
         font-weight: bold;
         margin: 12px 0 8px 0;
     }
@@ -53,7 +53,7 @@
     a {
         color: #0000FF;
         text-decoration: underline;
-        cursor: pointer;
+        cursor: var(--cursor-hand, pointer);
         
         &:hover {
             color: #FF0000;
@@ -67,7 +67,7 @@
     // Code blocks
     code {
         font-family: 'Courier New', monospace;
-        font-size: 10px;
+        font-size: 11px;
         background-color: #f0f0f0;
         padding: 1px 3px;
         border: 1px solid vars.$button-shadow;
@@ -75,7 +75,7 @@
     
     pre {
         font-family: 'Courier New', monospace;
-        font-size: 10px;
+        font-size: 11px;
         background-color: #000000;
         color: #00FF00;
         padding: 8px;
@@ -97,7 +97,7 @@
         
         .project-title {
             font-weight: bold;
-            font-size: 12px;
+            font-size: 14px;
             margin-bottom: 4px;
         }
         
@@ -125,7 +125,7 @@
         border-bottom-color: vars.$button-highlight;
         background-color: white;
         font-family: 'MS Sans Serif', sans-serif;
-        font-size: 11px;
+        font-size: 12px;
         
         &:focus {
             outline: 1px dotted vars.$button-dark-shadow;
@@ -142,8 +142,8 @@
         border-bottom-color: vars.$button-dark-shadow;
         padding: 4px 12px;
         font-family: 'MS Sans Serif', sans-serif;
-        font-size: 11px;
-        cursor: pointer;
+        font-size: 12px;
+        cursor: var(--cursor-hand, pointer);
         
         &:active {
             border-left-color: vars.$button-dark-shadow;
@@ -196,4 +196,26 @@
     margin-top: 6px;
     display: flex;
     gap: 12px;
+}
+
+// A thin etched line and a row of buttons at the foot of a section
+.portfolio-section .section-rule {
+    border: none;
+    border-top: 1px solid vars.$button-shadow;
+    border-bottom: 1px solid vars.$button-highlight;
+    margin: 16px 0 12px;
+}
+
+.portfolio-section .quick-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 8px 0 4px;
+
+    .win95-button {
+        min-width: 140px;
+        padding: 5px 14px;
+        font-family: inherit;
+        font-size: 13px;
+    }
 }

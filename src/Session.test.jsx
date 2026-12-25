@@ -42,22 +42,36 @@ describe('logging on and shutting down', () => {
     expect(screen.queryByRole('button', { name: 'Start' })).not.toBeInTheDocument();
   });
 
-  test('OK plays the startup sound and then shows the Desktop', () => {
+  test('Log In plays the startup sound and then shows the Desktop', () => {
     render(<App />);
-    fireEvent.click(screen.getByRole('button', { name: 'OK' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Log In' }));
     expect(playSound).toHaveBeenCalledWith('startup');
     expect(screen.queryByRole('button', { name: 'Start' })).not.toBeInTheDocument();
     runTimers();
     expect(screen.getByRole('button', { name: 'Start' })).toBeInTheDocument();
   });
 
-  test('Cancel and Enter also let the visitor in, whatever was typed', () => {
-    const { unmount } = render(<App />);
-    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+  test('the X button does not let the visitor in: it says to use Log In', () => {
+    render(<App />);
+    expect(screen.queryByRole('button', { name: 'Cancel' })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Close' }));
+    runTimers();
+    expect(screen.getByRole('alertdialog')).toHaveTextContent('Click the Log In button to continue.');
+    expect(screen.queryByRole('button', { name: 'Start' })).not.toBeInTheDocument();
+    expect(playSound).not.toHaveBeenCalled();
+
+    // Esc and Enter only dismiss the message while it is showing
+    fireEvent.keyDown(screen.getByRole('alertdialog'), { key: 'Enter' });
+    runTimers();
+    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Start' })).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Log In' }));
     runTimers();
     expect(screen.getByRole('button', { name: 'Start' })).toBeInTheDocument();
-    unmount();
+  });
 
+  test('Enter also lets the visitor in, whatever was typed', () => {
     render(<App />);
     const password = screen.getByLabelText('Password:');
     fireEvent.change(password, { target: { value: '<script>alert(1)</script>' } });
@@ -109,7 +123,7 @@ describe('logging on and shutting down', () => {
     fireEvent.doubleClick(screen.getByRole('button', { name: 'Recycle Bin' }));
     chooseShutDown('Close all programs and log on as a different user?');
     expect(screen.getByRole('dialog', { name: 'Welcome to Windows' })).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: 'OK' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Log In' }));
     runTimers();
     expect(screen.queryByText('13 object(s)')).not.toBeInTheDocument();
   });

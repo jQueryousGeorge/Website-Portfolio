@@ -10,11 +10,16 @@
     align-items: center;
     justify-content: center;
     font-family: 'MS Sans Serif', Arial, sans-serif;
-    font-size: 11px;
+    font-size: 12px;
     color: #000;
 }
 
-.session-screen--logon,
+// The log on box always sits on Windows 95 teal, whatever Desktop colour was
+// picked in Control Panel > Display.
+.session-screen--logon {
+    background-color: vars.$desktop-teal;
+}
+
 .session-screen--starting {
     background-color: var(--desktop-bg, #{vars.$desktop-teal});
 }
@@ -44,6 +49,7 @@
 
 .logon-dialog {
     width: 460px;
+    position: relative; // the "you must log in" message is drawn over this box
 }
 
 .shutdown-dialog {
@@ -81,13 +87,13 @@
     box-shadow: 1px 1px 0 #000;
     color: #000;
     font-family: Arial, sans-serif;
-    font-size: 11px;
+    font-size: 12px;
     font-weight: bold;
     line-height: 1;
 }
 
 button.logon-title-button {
-    cursor: pointer;
+    cursor: var(--cursor-hand, pointer);
 
     &:active {
         border-color: #808080 #ffffff #ffffff #808080;
@@ -110,9 +116,9 @@ button.logon-title-button {
     border-color: #ffffff #808080 #808080 #ffffff;
     box-shadow: 1px 1px 0 #000;
     font-family: inherit;
-    font-size: 11px;
+    font-size: 12px;
     color: #000;
-    cursor: pointer;
+    cursor: var(--cursor-hand, pointer);
 
     &:active {
         border-color: #808080 #ffffff #ffffff #808080;
@@ -162,7 +168,7 @@ button.logon-title-button {
         border-color: #808080 #ffffff #ffffff #808080;
         box-shadow: inset 1px 1px 0 #000;
         font-family: inherit;
-        font-size: 11px;
+        font-size: 12px;
         color: #000;
         outline: none;
     }
@@ -205,7 +211,7 @@ button.logon-title-button {
     padding: 8px;
     box-sizing: border-box;
     font-family: 'MS Sans Serif', Arial, sans-serif;
-    font-size: 11px;
+    font-size: 12px;
     color: #000;
     // The dithered dimming Windows 95 draws over the Desktop
     background-image:
@@ -239,7 +245,7 @@ button.logon-title-button {
         align-items: flex-start;
         gap: 6px;
         padding: 2px 0;
-        cursor: default;
+        cursor: var(--cursor-arrow, default);
     }
 
     input {
@@ -272,7 +278,7 @@ button.logon-title-button {
 }
 
 .session-screen--off {
-    cursor: pointer;
+    cursor: var(--cursor-hand, pointer);
 }
 
 .power-message {
@@ -290,7 +296,7 @@ button.logon-title-button {
     color: #808080;
     font-family: Arial, Helvetica, sans-serif;
     font-size: 13px;
-    cursor: pointer;
+    cursor: var(--cursor-hand, pointer);
 
     &:focus-visible {
         outline: 1px dotted #808080;
@@ -343,7 +349,7 @@ button.logon-title-button {
     box-shadow: 1px 1px 0 #000;
     font: inherit;
     color: #000;
-    cursor: pointer;
+    cursor: var(--cursor-hand, pointer);
 
     &:active {
         border-color: #808080 #ffffff #ffffff #808080;

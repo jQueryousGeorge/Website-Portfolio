@@ -22,12 +22,12 @@
 }
 
 .run-title {
-    font-size: 11px;
+    font-size: 13px;
     line-height: 1.4;
 }
 
 .run-row { display: flex; align-items: center; gap: 6px; }
-.run-label { font-size: 11px; }
+.run-label { font-size: 12px; }
 
 .run-input {
     flex: 1;
@@ -40,7 +40,7 @@
     background-color: #ffffff;
     outline: none;
     padding: 0 4px;
-    font-size: 11px;
+    font-size: 12px;
 }
 
 .run-dropdown-toggle {
@@ -55,7 +55,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 10px;
+    font-size: 11px;
 }
 
 .run-actions { display: flex; gap: 6px; justify-content: flex-end; }
@@ -68,8 +68,8 @@
     border-right-color: #808080;
     border-bottom-color: #808080;
     padding: 2px 10px;
-    font-size: 11px;
-    cursor: pointer;
+    font-size: 12px;
+    cursor: var(--cursor-hand, pointer);
 }
 
 .win95-button:active {
@@ -116,6 +116,6 @@
 
 .warning-icon { width: 32px; height: 32px; image-rendering: pixelated; }
 
-.warning-text { font-size: 12px; white-space: pre-line; overflow-wrap: anywhere; }
+.warning-text { font-size: 13px; white-space: pre-line; overflow-wrap: anywhere; }
 
 

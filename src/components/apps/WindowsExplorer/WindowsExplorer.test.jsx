@@ -17,6 +17,23 @@ describe('WindowsExplorer', () => {
     expect(screen.getByRole('button', { name: 'Recycle Bin' })).toBeInTheDocument();
   });
 
+  test('does not list itself', () => {
+    render(<WindowsExplorer onOpenWindow={jest.fn()} />);
+    expect(screen.queryByRole('button', { name: 'Windows Explorer' })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Help' })).toBeInTheDocument();
+  });
+
+  test('lists Skills, and opens it', () => {
+    const onOpenWindow = jest.fn();
+    render(<WindowsExplorer onOpenWindow={onOpenWindow} />);
+    const skills = screen.getByRole('button', { name: 'Skills' });
+    fireEvent.click(skills);
+    expect(skills).toHaveClass('selected');
+    fireEvent.doubleClick(skills);
+    expect(onOpenWindow).toHaveBeenCalledWith(expect.objectContaining({ id: 'skillsWindow' }));
+    expect(skills).not.toHaveClass('selected');
+  });
+
   test('the commands file opens in Notepad', () => {
     const onOpenWindow = jest.fn();
     render(<WindowsExplorer onOpenWindow={onOpenWindow} />);

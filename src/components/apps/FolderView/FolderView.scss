@@ -5,7 +5,7 @@
     min-height: 0;
     background-color: #c0c0c0;
     font-family: 'MS Sans Serif', Arial, sans-serif;
-    font-size: 11px;
+    font-size: 12px;
     color: #000;
 }
 
@@ -29,20 +29,30 @@
     align-items: center;
     gap: 4px;
     padding: 2px;
+    border: 1px solid transparent; // keeps the icon still when the highlight border appears
     user-select: none;
-    cursor: default;
+    cursor: var(--cursor-arrow, default);
 
     &:focus {
         outline: none;
     }
 
-    // Selected look: navy label, like a clicked icon in Windows 95
-    &:focus .folder-view-label,
-    &:active .folder-view-label {
-        background-color: #000080;
-        color: #ffffff;
-        outline: 1px dotted #ffffff;
-        outline-offset: -1px;
+    &:hover {
+        background-color: rgba(0, 0, 128, 0.08);
+    }
+
+    // Selected with a single click (or reached with Tab): a tinted box with a
+    // dotted border and a navy label, as in Windows 95. FolderView removes
+    // `selected` once the icon has been opened.
+    &.selected,
+    &:focus-visible {
+        background-color: rgba(0, 0, 128, 0.15);
+        border: 1px dotted #000080;
+
+        .folder-view-label {
+            background-color: #000080;
+            color: #ffffff;
+        }
     }
 }
 

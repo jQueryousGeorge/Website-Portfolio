@@ -6,7 +6,7 @@
     width: 100%;
     background-color: #c0c0c0;
     font-family: 'MS Sans Serif', Arial, sans-serif;
-    font-size: 11px;
+    font-size: 12px;
     color: #000;
 }
 
@@ -46,6 +46,22 @@
         border-color: #808080 #ffffff #ffffff #808080;
         box-shadow: none;
         background-color: #dcdcdc;
+    }
+
+    // The Save button is the one toolbar button that works
+    &:is(button) {
+        padding: 0;
+        cursor: var(--cursor-hand, pointer);
+
+        &:active {
+            border-color: #808080 #ffffff #ffffff #808080;
+            box-shadow: none;
+        }
+
+        &:focus-visible {
+            outline: 1px dotted #000;
+            outline-offset: -4px;
+        }
     }
 
     &::before {

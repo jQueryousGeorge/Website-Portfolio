@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import './Desktop.scss';
 import DesktopIcon from './components/DesktopIcon/DesktopIcon';
 import Window from '../Window/Window';
@@ -7,9 +7,23 @@ import { appWindow } from '../../config/apps';
 
 
 const Desktop = ({ openWindows, onOpenWindow, onCloseWindow, onWindowFocus, onMinimizeWindow, activeWindowId }) => {
+    // The icon picked with a single click. It stays highlighted until it is
+    // opened or the visitor clicks anywhere else.
+    const [selectedIconId, setSelectedIconId] = useState(null);
+
     const handleIconDoubleClick = (icon) => {
+        setSelectedIconId(null);
         onOpenWindow(appWindow(icon.appId));
     };
+
+    useEffect(() => {
+        if (selectedIconId === null) return undefined;
+        const clearSelection = (e) => {
+            if (!(e.target instanceof Element) || !e.target.closest('.desktop-icon')) setSelectedIconId(null);
+        };
+        document.addEventListener('mousedown', clearSelection);
+        return () => document.removeEventListener('mousedown', clearSelection);
+    }, [selectedIconId]);
 
     return (
         <div className='desktop'>
@@ -19,6 +33,8 @@ const Desktop = ({ openWindows, onOpenWindow, onCloseWindow, onWindowFocus, onMi
                         key={icon.id}
                         label={icon.label}
                         imgSrc={icon.image}
+                        selected={selectedIconId === icon.id}
+                        onSelect={() => setSelectedIconId(icon.id)}
                         onDoubleClick={() => handleIconDoubleClick(icon)}
                     />    
                 ))}

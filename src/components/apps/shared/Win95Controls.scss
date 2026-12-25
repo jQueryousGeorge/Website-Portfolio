@@ -9,8 +9,8 @@
     border-right-color: #808080;
     border-bottom-color: #808080;
     padding: 2px 10px;
-    font-size: 11px;
-    cursor: pointer;
+    font-size: 12px;
+    cursor: var(--cursor-hand, pointer);
     color: #000;
 
     &:active {
@@ -23,7 +23,7 @@
     &:disabled {
         color: #808080;
         text-shadow: 1px 1px 0 #ffffff;
-        cursor: default;
+        cursor: var(--cursor-arrow, default);
     }
 }
 
@@ -37,7 +37,7 @@
     padding: 8px;
     background-color: #c0c0c0;
     font-family: 'MS Sans Serif', Arial, sans-serif;
-    font-size: 11px;
+    font-size: 12px;
     color: #000;
 }
 
@@ -87,9 +87,9 @@
     border: 2px solid;
     border-color: #ffffff #808080 #808080 #ffffff;
     box-shadow: 2px 2px 0 #000;
-    max-width: 320px;
+    max-width: 340px;
     font-family: 'MS Sans Serif', Arial, sans-serif;
-    font-size: 11px;
+    font-size: 12px;
     color: #000;
 
     .message-box-title {
@@ -104,6 +104,8 @@
         gap: 10px;
         align-items: flex-start;
         padding: 12px 10px 6px;
+        font-size: 13px;
+        line-height: 1.4;
 
         img {
             width: 32px;

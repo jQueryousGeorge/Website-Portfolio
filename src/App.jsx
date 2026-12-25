@@ -44,22 +44,24 @@ function App({ initialPhase = 'logon' }) {
       alert('Maximum number of windows reached');
       return;
     }
+    // New or already open, the window goes on top of every other window
+    const newZIndex = nextZIndex;
+    setNextZIndex(newZIndex + 1);
+
     setOpenWindows(prev => {
-      // If window already exists, just focus it
+      // If the window already exists, restore it and bring it to the front
       if (prev[windowData.id]) {
         return {
           ...prev,
           [windowData.id]: {
             ...prev[windowData.id],
-            isMinimized: false
+            isMinimized: false,
+            zIndex: newZIndex
           }
         };
       }
       
       // Otherwise create a new window
-      const newZIndex = nextZIndex;
-      setNextZIndex(newZIndex + 1);
-      
       return {
         ...prev,
         [windowData.id]: {

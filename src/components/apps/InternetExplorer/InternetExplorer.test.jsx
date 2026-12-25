@@ -124,6 +124,30 @@ describe('InternetExplorer security', () => {
   });
 
   /**
+   * The site must never load itself inside its own frame.
+   */
+  test('blocks loading this site inside its own frame', async () => {
+    const user = userEvent.setup();
+    render(<InternetExplorer />);
+
+    const input = screen.getByPlaceholderText('Type a web address');
+    await user.clear(input);
+    await user.type(input, `${window.location.origin}/anything{Enter}`);
+
+    const iframe = screen.getByTitle('Internet Explorer');
+    expect(iframe.src).toContain('google.com/webhp?igu=1');
+  });
+
+  /**
+   * The frame never gets permission to open popups or navigate the page away.
+   */
+  test('the frame sandbox stays locked down', () => {
+    render(<InternetExplorer />);
+    const sandbox = screen.getByTitle('Internet Explorer').getAttribute('sandbox');
+    expect(sandbox.split(' ').sort()).toEqual(['allow-forms', 'allow-same-origin', 'allow-scripts']);
+  });
+
+  /**
    * Tests Enter key navigation
    */
   test('allows navigation via Enter key', async () => {

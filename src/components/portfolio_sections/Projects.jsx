@@ -1,5 +1,7 @@
 import React from 'react';
 import './PortfolioSection.scss';
+import '../apps/shared/Win95Controls.scss';
+import { appWindow } from '../../config/apps';
 
 const PROJECTS = [
     {
@@ -29,7 +31,7 @@ const PROJECTS = [
     }
 ];
 
-const Projects = () => {
+const Projects = ({ onOpenWindow }) => {
     return (
         <div className="portfolio-section">
             <h2>Projects</h2>
@@ -51,6 +53,14 @@ const Projects = () => {
                     </div>
                 </div>
             ))}
+
+            <hr className="section-rule" />
+            <p>Want the full list of languages and tools I work with?</p>
+            <div className="quick-links">
+                <button type="button" className="win95-button" onClick={() => onOpenWindow && onOpenWindow(appWindow('skills'))}>
+                    Open My Skills
+                </button>
+            </div>
         </div>
     );
 };

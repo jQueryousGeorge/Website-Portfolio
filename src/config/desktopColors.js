@@ -1,4 +1,5 @@
 // The desktop background colours offered by Control Panel > Display.
+// (The wallpapers are in desktopWallpapers.js.)
 // This is a fixed list: the desktop can only ever be set to one of these, and
 // the choice is not saved anywhere, so it goes back to teal on reload.
 

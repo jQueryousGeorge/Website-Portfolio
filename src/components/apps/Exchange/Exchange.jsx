@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React from 'react';
 import './Exchange.scss';
 import MenuBar from '../shared/MenuBar';
 import Contact from '../../portfolio_sections/Contact';
@@ -9,8 +9,8 @@ import mailIcon from '../../../assets/icons/win95/mail_16.png';
 
 const EXCHANGE_MENUS = ['File', 'Edit', 'View', 'Tools', 'Compose', 'Help'];
 
-// Inbox is always the open folder. The other folders are for show: clicking
-// one only moves the highlight.
+// Inbox is always the open, highlighted folder. The other folders are for
+// show: they cannot be opened, so clicking one does nothing.
 const FOLDERS = ['Deleted Items', 'Inbox', 'Outbox', 'Sent Items'];
 const OPEN_FOLDER = 'Inbox';
 
@@ -18,8 +18,6 @@ const OPEN_FOLDER = 'Inbox';
 // form on the right is the same Contact component as before, unchanged: this
 // file only draws the frame around it.
 const Exchange = () => {
-    const [highlighted, setHighlighted] = useState(OPEN_FOLDER);
-
     return (
         <div className="exchange">
             <MenuBar menus={EXCHANGE_MENUS} />
@@ -42,19 +40,13 @@ const Exchange = () => {
                     </li>
                     {FOLDERS.map((folder) => (
                         <li key={folder} className="exchange-folder-row">
-                            <button
-                                type="button"
-                                className={[
-                                    'exchange-folder',
-                                    folder === OPEN_FOLDER ? 'open' : '',
-                                    folder === highlighted ? 'highlighted' : ''
-                                ].join(' ').trim()}
+                            <div
+                                className={`exchange-folder ${folder === OPEN_FOLDER ? 'open highlighted' : ''}`.trim()}
                                 aria-current={folder === OPEN_FOLDER ? 'true' : undefined}
-                                onClick={() => setHighlighted(folder)}
                             >
                                 <img src={folder === OPEN_FOLDER ? folderOpenIcon : folderIcon} alt="" />
                                 <span>{folder}</span>
-                            </button>
+                            </div>
                         </li>
                     ))}
                 </ul>

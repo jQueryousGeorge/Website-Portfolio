@@ -9,14 +9,17 @@ const FILE_NAME = 'document.txt';
 // Ruler numbers, one per inch
 const RULER_MARKS = [1, 2, 3, 4, 5, 6];
 
-// Text Editor (WordPad). It does exactly what Notepad does: type text and save
-// it as a .txt file on your own device with File > Save As... The toolbar, font
-// boxes and ruler are drawn to match Windows 95 WordPad and are for show only.
+// WordPad. It does exactly what Notepad does: type text and save
+// it as a .txt file on your own device with File > Save As... or the Save
+// (floppy disk) button. The rest of the toolbar, the font boxes and the ruler
+// are drawn to match Windows 95 WordPad and are for show only.
 const WordPad = () => {
     const [text, setText] = useState('');
 
+    const save = () => downloadTextFile(text, FILE_NAME);
+
     const menus = [
-        { label: 'File', items: [{ label: 'Save As...', onClick: () => downloadTextFile(text, FILE_NAME) }] },
+        { label: 'File', items: [{ label: 'Save As...', onClick: save }] },
         'Edit',
         'View',
         'Insert',
@@ -28,17 +31,23 @@ const WordPad = () => {
         <div className="wordpad">
             <MenuBar menus={menus} />
 
-            <div className="wordpad-toolbar" aria-hidden="true">
-                <span className="wordpad-tool wordpad-tool--new" />
-                <span className="wordpad-tool wordpad-tool--open" />
-                <span className="wordpad-tool wordpad-tool--save" />
-                <span className="wordpad-gap" />
-                <span className="wordpad-tool wordpad-tool--print" />
-                <span className="wordpad-tool wordpad-tool--find" />
-                <span className="wordpad-gap" />
-                <span className="wordpad-tool wordpad-tool--cut" />
-                <span className="wordpad-tool wordpad-tool--copy" />
-                <span className="wordpad-tool wordpad-tool--paste" />
+            <div className="wordpad-toolbar">
+                <span className="wordpad-tool wordpad-tool--new" aria-hidden="true" />
+                <span className="wordpad-tool wordpad-tool--open" aria-hidden="true" />
+                <button
+                    type="button"
+                    className="wordpad-tool wordpad-tool--save"
+                    title="Save"
+                    aria-label="Save"
+                    onClick={save}
+                />
+                <span className="wordpad-gap" aria-hidden="true" />
+                <span className="wordpad-tool wordpad-tool--print" aria-hidden="true" />
+                <span className="wordpad-tool wordpad-tool--find" aria-hidden="true" />
+                <span className="wordpad-gap" aria-hidden="true" />
+                <span className="wordpad-tool wordpad-tool--cut" aria-hidden="true" />
+                <span className="wordpad-tool wordpad-tool--copy" aria-hidden="true" />
+                <span className="wordpad-tool wordpad-tool--paste" aria-hidden="true" />
             </div>
 
             <div className="wordpad-format" aria-hidden="true">

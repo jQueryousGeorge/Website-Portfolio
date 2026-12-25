@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import './Contact.scss';
-import githubIcon from '../../assets/icons/icons8-github-16.png';
-import linkedinIcon from '../../assets/icons/icons8-linkedin-16.png';
+import githubIcon from '../../assets/icons/github_16.png';
+import linkedinIcon from '../../assets/icons/linkedin_16.png';
 import { PROFILE_LINKS } from '../../config/profile';
 
 const INITIAL_FORM_DATA = {

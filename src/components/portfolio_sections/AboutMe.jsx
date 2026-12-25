@@ -1,6 +1,8 @@
 import React from 'react';
 import './PortfolioSection.scss';
-import { PROFILE } from '../../config/profile';
+import '../apps/shared/Win95Controls.scss';
+import { PROFILE, PROFILE_LINKS, openResume } from '../../config/profile';
+import { appWindow } from '../../config/apps';
 
 const INTERESTS = [
     'Home server setup and maintenance',
@@ -10,7 +12,7 @@ const INTERESTS = [
     'Apple Watch / wearables + health tracking'
 ];
 
-const AboutMe = () => {
+const AboutMe = ({ onOpenWindow }) => {
     return (
         <div className="portfolio-section about-me">
             <div className="about-header">
@@ -61,6 +63,18 @@ const AboutMe = () => {
             <ul>
                 {INTERESTS.map((item) => <li key={item}>{item}</li>)}
             </ul>
+
+            <hr className="section-rule" />
+            <h3>Quick links</h3>
+            <p>Short on time? These are the two things most visitors look for:</p>
+            <div className="quick-links">
+                {PROFILE_LINKS.resume && (
+                    <button type="button" className="win95-button" onClick={openResume}>Open My Resume</button>
+                )}
+                <button type="button" className="win95-button" onClick={() => onOpenWindow && onOpenWindow(appWindow('skills'))}>
+                    Open My Skills
+                </button>
+            </div>
         </div>
     );
 };

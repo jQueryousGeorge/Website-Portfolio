@@ -23,8 +23,8 @@
     border-right-color: #808080;
     border-bottom-color: #808080;
     padding: 2px 10px;
-    font-size: 11px;
-    cursor: pointer;
+    font-size: 12px;
+    cursor: var(--cursor-hand, pointer);
 }
 
 .win95-button:active {
@@ -43,5 +43,5 @@
     border-bottom-color: #ffffff;
     background-color: #e6e6e6;
     padding: 3px 6px;
-    font-size: 11px;
+    font-size: 12px;
 }

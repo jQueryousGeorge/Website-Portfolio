@@ -15,8 +15,8 @@ const HELP_TOPICS = [
         title: 'Welcome',
         paragraphs: [
             `This is ${PROFILE.name}'s portfolio, built to look and work like Windows 95.`,
-            'Everything on screen is a working window. Open About Me, Projects and Contact Me from the Desktop to see who Tyler is, what he has built and how to reach him.',
-            'Pick a topic on the left to learn your way around.'
+            'Everything on screen is a working window. Open "About Me", "Projects", and "Contact Me" from the Desktop to see who Tyler is, what he has built, and how to reach him.',
+            'For more Help tips, just pick a topic on the left to learn your way around the computer, or just click the "Next" button below to move on to the next Help topic.'
         ],
         action: { label: 'Open About Me', appId: 'aboutMe' }
     },
@@ -44,9 +44,9 @@ const HELP_TOPICS = [
         id: 'run',
         title: 'The Run box',
         paragraphs: [
-            'Click Start, then Run..., type a command and press Enter.',
+            'Try out the Windows Run Application! Go to the Start Menu -> Click the Run app/icon, then type a command and press Enter.',
             'Try notepad, calc, control or winver.',
-            `Every command is listed in ${RUN_COMMANDS_FILE_NAME}, in Windows Explorer under Computer Files.`
+            `Every command is listed in the ${RUN_COMMANDS_FILE_NAME} file. To access it, go to Windows Explorer and open Computer Files (or just click the wee button below haha).`
         ],
         action: { label: 'Show all commands', appId: 'runCommandsFile' }
     },
@@ -56,7 +56,7 @@ const HELP_TOPICS = [
         title: "Finding Tyler's resume",
         paragraphs: [
             'Click Start, then Documents, then Resume.doc. The resume opens as a PDF in a new browser tab.',
-            'You can also type resume into the Run box, or open Resume Printer in the Printers folder.'
+            'You can also type resume into the Run box (application), or open the resume using the printing service (Start -> Settings -> Printers, then click "Resume Printer" to print the resume.'
         ],
         action: { label: 'Open Printers', appId: 'printers' }
     }] : []),
@@ -64,8 +64,8 @@ const HELP_TOPICS = [
         id: 'contact',
         title: 'Contacting Tyler',
         paragraphs: [
-            'Open Contact Me on the Desktop to send a message with the contact form.',
-            'The same window has links to LinkedIn and GitHub.'
+            'Need to get ahold of me? Open "Contact Me" on the Desktop to send me a message (an email) with the contact form.',
+            'The same window has links to LinkedIn and GitHub, too!'
         ],
         action: { label: 'Open Contact Me', appId: 'contact' }
     },
@@ -73,17 +73,18 @@ const HELP_TOPICS = [
         id: 'touch',
         title: 'Using a phone or tablet',
         paragraphs: [
-            'Tap an icon once to open it. There is no need to double-tap.',
-            'Windows open full-screen on small screens. Use the buttons at the top-right of a window to close it.'
+            'Using mobile? Tap any icon once to open it. There is no need to double-tap.',
+            'Windows open as full-screens on small screens. Use the buttons at the top-right of a window to close it.'
         ]
     },
     {
         id: 'shut-down',
         title: 'Shutting down and restarting',
         paragraphs: [
-            'Click Start, then Shut Down... to shut down, restart, restart in MS-DOS mode or log on again.',
-            'Nothing is ever lost: click anywhere on the "safe to turn off" screen, or type RESTART in MS-DOS mode, to come back.',
-            'The log on box is for show. Any name works, no password is needed and nothing you type is saved.'
+            'Ready to log off?',
+            'Click Start, then Shut Down... to shut down, restart, restart in MS-DOS mode, or log on again.',
+            'Nothing is ever lost on sign-off! Click anywhere on the "safe to turn off" screen, or type "RESTART" if youre in MS-DOS mode, to come back.',
+            'The log-on box is only for show! Any user name you enter, or any password you enter, is not acknowledged -- you do not even need to enter a name or password at all; just click "Log In"! Again, this feature is just for show and nothing you type is saved.'
         ]
     },
     {
@@ -139,13 +140,15 @@ const Help = ({ onOpenWindow, onCloseWindow }) => {
                             <p key={paragraph}>{paragraph}</p>
                         ))}
                         {topic.action && (
-                            <button
-                                type="button"
-                                className="win95-button"
-                                onClick={() => onOpenWindow && onOpenWindow(appWindow(topic.action.appId))}
-                            >
-                                {topic.action.label}
-                            </button>
+                            <div className="help-shortcut">
+                                <button
+                                    type="button"
+                                    className="win95-button"
+                                    onClick={() => onOpenWindow && onOpenWindow(appWindow(topic.action.appId))}
+                                >
+                                    {topic.action.label}
+                                </button>
+                            </div>
                         )}
                     </div>
                 </div>

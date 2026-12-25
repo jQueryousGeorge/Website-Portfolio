@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import './FolderView.scss';
 import MenuBar from '../shared/MenuBar';
 import { isTouchDevice } from '../../../utils/device';
@@ -26,23 +26,43 @@ export const FOLDER_MENUS = ['File', 'Edit', 'View', 'Help'];
 const FolderView = ({ items, statusText, menus = FOLDER_MENUS }) => {
     const status = statusText !== undefined ? statusText : `${items.length} object(s)`;
 
+    // The icon picked with a single click. It stays highlighted until it is
+    // opened or the visitor clicks anywhere else.
+    const [selectedId, setSelectedId] = useState(null);
+    const listRef = useRef(null);
+
+    useEffect(() => {
+        if (selectedId === null) return undefined;
+        const clearSelection = (e) => {
+            const item = e.target instanceof Element ? e.target.closest('.folder-view-item') : null;
+            if (!item || !listRef.current || !listRef.current.contains(item)) setSelectedId(null);
+        };
+        document.addEventListener('mousedown', clearSelection);
+        return () => document.removeEventListener('mousedown', clearSelection);
+    }, [selectedId]);
+
+    const open = (item) => {
+        setSelectedId(null);
+        item.onOpen();
+    };
+
     return (
         <div className="folder-view">
             {menus && <MenuBar menus={menus} />}
-            <div className="folder-view-list">
+            <div className="folder-view-list" ref={listRef}>
                 {items.map((item) => (
                     <div
                         key={item.id}
-                        className="folder-view-item"
+                        className={`folder-view-item ${selectedId === item.id ? 'selected' : ''}`}
                         role="button"
                         tabIndex={0}
                         title={item.label}
-                        onClick={() => { if (isTouchDevice()) item.onOpen(); }}
-                        onDoubleClick={() => item.onOpen()}
+                        onClick={() => { if (isTouchDevice()) open(item); else setSelectedId(item.id); }}
+                        onDoubleClick={() => open(item)}
                         onKeyDown={(e) => {
                             if (e.key === 'Enter' || e.key === ' ') {
                                 e.preventDefault();
-                                item.onOpen();
+                                open(item);
                             }
                         }}
                     >

@@ -6,8 +6,11 @@ const GenericFileIcon = () => <span className="icon-placeholder">📄</span>; //
 // Desktop icons open on double-click like Windows 95. Phones and tablets can't
 // double-click reliably, so a single tap opens the icon there instead.
 // Keyboard users can open an icon with Enter or Space.
-const DesktopIcon = ({ label, imgSrc, onDoubleClick, className = '' }) => {
+// A single click selects the icon (`selected` draws the highlight); the Desktop
+// decides which icon is selected and clears it once the icon has been opened.
+const DesktopIcon = ({ label, imgSrc, onDoubleClick, onSelect, selected = false, className = '' }) => {
     const handleClick = () => {
+        if (onSelect) onSelect();
         if (isTouchDevice() && onDoubleClick) onDoubleClick();
     };
 
@@ -20,7 +23,7 @@ const DesktopIcon = ({ label, imgSrc, onDoubleClick, className = '' }) => {
 
     return (
         <div
-            className={`desktop-icon ${className}`}
+            className={`desktop-icon ${selected ? 'selected' : ''} ${className}`}
             role='button'
             tabIndex={0}
             aria-label={label}

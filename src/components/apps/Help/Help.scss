@@ -5,7 +5,7 @@
     min-height: 0;
     background-color: #c0c0c0;
     font-family: 'MS Sans Serif', Arial, sans-serif;
-    font-size: 11px;
+    font-size: 12px;
     color: #000;
 }
 
@@ -81,7 +81,8 @@
 }
 
 .help-topics {
-    flex: 0 0 200px;
+    flex: 0 0 210px;
+    font-size: 13px;
     min-height: 0;
     overflow: auto;
     list-style: none;
@@ -100,7 +101,7 @@
     font: inherit;
     color: #000;
     text-align: left;
-    cursor: default;
+    cursor: var(--cursor-arrow, default);
 
     img {
         width: 16px;
@@ -127,10 +128,12 @@
     min-height: 0;
     overflow: auto;
     padding: 10px 12px;
+    // Reading text: a step larger than the menus and buttons
+    font-size: 14px;
     line-height: 1.5;
 
     h2 {
-        font-size: 13px;
+        font-size: 16px;
         margin: 0 0 8px;
     }
 
@@ -138,8 +141,21 @@
         margin: 0 0 8px;
     }
 
+}
+
+// The topic's shortcut button: centred under a thin rule, so it reads as a
+// footer to the text instead of a stray button on the left.
+.help-shortcut {
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px solid #808080;
+    display: flex;
+    justify-content: center;
+
     .win95-button {
-        margin-top: 4px;
+        min-width: 150px;
+        padding: 4px 14px;
+        font-size: 13px;
     }
 }
 

@@ -15,7 +15,7 @@ const ALL_RUN_COMMANDS = [
     { command: 'winver', appId: 'winver', description: 'About Windows 95' },
     { command: 'control', appId: 'controlPanel', description: 'Control Panel' },
     { command: 'notepad', appId: 'notepad', description: 'Notepad' },
-    { command: 'wordpad', aliases: ['write'], appId: 'wordpad', description: 'Text Editor (WordPad)' },
+    { command: 'wordpad', aliases: ['write'], appId: 'wordpad', description: 'WordPad' },
     { command: 'calc', appId: 'calculator', description: 'Calculator' },
     { command: 'explorer', appId: 'windowsExplorer', description: 'Windows Explorer' },
     { command: 'iexplore', appId: 'internetExplorer', description: 'Internet Explorer' },
