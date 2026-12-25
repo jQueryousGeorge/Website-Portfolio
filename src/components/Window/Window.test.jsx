@@ -88,6 +88,18 @@ describe('Window component', () => {
   });
 
   /**
+   * A window whose usual spot is off the screen opens where all of it shows.
+   */
+  test('opens fully on screen, above the Taskbar', () => {
+    const { container } = render(
+      <Window title="Low" defaultPosition={{ x: 900, y: 700 }} width={400} height={300} />
+    );
+    const win = container.querySelector('.window');
+    expect(win.style.left).toBe(`${window.innerWidth - 400}px`);
+    expect(win.style.top).toBe(`${window.innerHeight - 36 - 300}px`);
+  });
+
+  /**
    * Dragging the title bar moves the window.
    * Also tests window focus on click.
    */

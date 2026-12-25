@@ -18,7 +18,11 @@ const Window = ({
     isMinimized = false,
     zIndex = 1
 }) => {
-    const [position, setPosition] = useState(defaultPosition);
+    // On a short or narrow screen, open far enough up and left to be fully visible
+    const [position, setPosition] = useState(() => ({
+        x: Math.max(0, Math.min(defaultPosition.x, window.innerWidth - width)),
+        y: Math.max(0, Math.min(defaultPosition.y, window.innerHeight - TASKBAR_HEIGHT - height))
+    }));
     const [isDragging, setIsDragging] = useState(false);
     const [dragOffset, setDragOffset] = useState({ x: 0, y: 0 });
     const [isMaximized, setIsMaximized] = useState(false);

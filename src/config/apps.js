@@ -59,7 +59,7 @@ export const APPS = {
     // Folders
     myComputer: { windowId: 'myComputerWindow', title: 'My Computer', icon: myComputerIcon, width: 560, height: 420, defaultPosition: { x: 100, y: 100 } },
     appsFolder: { windowId: 'appsFolderWindow', title: 'Apps', icon: applicationsIcon, smallIcon: applicationsIcon16, width: 500, height: 400, defaultPosition: { x: 200, y: 120 } },
-    recycleBin: { windowId: 'recycleBinWindow', title: 'Recycle Bin', icon: recycleBinIcon, smallIcon: recycleBinIcon16, width: 700, height: 380, defaultPosition: { x: 140, y: 140 } },
+    recycleBin: { windowId: 'recycleBinWindow', title: 'Recycle Bin', icon: recycleBinIcon, smallIcon: recycleBinIcon16, width: 740, height: 380, defaultPosition: { x: 140, y: 140 } },
     controlPanel: { windowId: 'controlPanelWindow', title: 'Control Panel', icon: controlPanelIcon, smallIcon: controlPanelIcon16, width: 480, height: 360, defaultPosition: { x: 160, y: 110 } },
     printers: { windowId: 'printersWindow', title: 'Printers', icon: printersIcon, width: 400, height: 280, defaultPosition: { x: 220, y: 160 } },
 
