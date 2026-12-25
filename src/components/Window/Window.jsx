@@ -1,6 +1,9 @@
 import React, { useState, useRef, useEffect } from 'react';
 import './Window.scss';
 
+// The Taskbar's height including its border (Taskbar.scss). Windows stay above it.
+const TASKBAR_HEIGHT = 36;
+
 const Window = ({
     children,
     title = 'Untitled',
@@ -15,7 +18,11 @@ const Window = ({
     isMinimized = false,
     zIndex = 1
 }) => {
-    const [position, setPosition] = useState(defaultPosition);
+    // On a short or narrow screen, open far enough up and left to be fully visible
+    const [position, setPosition] = useState(() => ({
+        x: Math.max(0, Math.min(defaultPosition.x, window.innerWidth - width)),
+        y: Math.max(0, Math.min(defaultPosition.y, window.innerHeight - TASKBAR_HEIGHT - height))
+    }));
     const [isDragging, setIsDragging] = useState(false);
     const [dragOffset, setDragOffset] = useState({ x: 0, y: 0 });
     const [isMaximized, setIsMaximized] = useState(false);
@@ -32,6 +39,8 @@ const Window = ({
     const handleMouseDown = (e) => {
         if (e.button !== 0) return; // Only left mouse button
         if (e.target !== titleBarRef.current && !titleBarRef.current.contains(e.target)) return;
+        // The title-bar buttons are not a handle, and a maximized window stays put
+        if (e.target.closest('.title-bar-controls') || isMaximized) return;
 
         const rect = windowRef.current.getBoundingClientRect();
         setDragOffset({
@@ -43,15 +52,23 @@ const Window = ({
         e.stopPropagation();
     };
 
-    // Handle window movement
+    // Handle window movement. While a window is being dragged, <body> carries the
+    // `window-dragging` class, which stops the page inside Internet Explorer from
+    // swallowing the mouse events (see Window.scss). Without it, letting go over
+    // that page would leave the window stuck to the pointer.
     useEffect(() => {
         if (!isDragging) return;
+        document.body.classList.add('window-dragging');
 
         const handleMouseMove = (e) => {
-            if (!isDragging) return;
+            // The button was let go somewhere this page could not see it
+            if (e.buttons === 0) {
+                setIsDragging(false);
+                return;
+            }
 
             const viewportWidth = window.innerWidth;
-            const viewportHeight = window.innerHeight;
+            const viewportHeight = window.innerHeight - TASKBAR_HEIGHT;
             const winEl = windowRef.current;
             const currentWidth = winEl ? winEl.offsetWidth : width;
             const currentHeight = winEl ? winEl.offsetHeight : height;
@@ -74,13 +91,16 @@ const Window = ({
         document.addEventListener('mouseup', handleMouseUp);
 
         return () => {
+            document.body.classList.remove('window-dragging');
             document.removeEventListener('mousemove', handleMouseMove);
             document.removeEventListener('mouseup', handleMouseUp);
         };
     }, [isDragging, dragOffset, width, height]);
 
     // Handle double click on title bar to maximize/restore
-    const handleTitleBarDoubleClick = () => {
+    const handleTitleBarDoubleClick = (e) => {
+        // A fast double click on a title-bar button is two clicks on that button
+        if (e.target.closest('.title-bar-controls')) return;
         setIsMaximized(!isMaximized);
     };
 
@@ -89,7 +109,7 @@ const Window = ({
         left: isMaximized ? 0 : `${position.x}px`,
         top: isMaximized ? 0 : `${position.y}px`,
         width: isMaximized ? '100%' : `${width}px`,
-        height: isMaximized ? 'calc(100% - 30px)' : `${height}px`,
+        height: isMaximized ? `calc(100% - ${TASKBAR_HEIGHT}px)` : `${height}px`,
         zIndex: zIndex,
         ...(isMinimized ? { display: 'none' } : {})
     };
@@ -123,18 +143,8 @@ const Window = ({
                         className={`title-bar-button ${isMaximized ? 'restore-button' : 'maximize-button'}`}
                         onClick={(e) => {
                             e.stopPropagation();
-                            const newMaximized = !isMaximized;
-                            setIsMaximized(newMaximized);
-
-                            // If maximizing, store the previous position and size
-                            if (newMaximized) {
-                                setPosition({
-                                    x: windowRef.current.offsetLeft,
-                                    y: windowRef.current.offsetTop,
-                                    width: windowRef.current.offsetWidth,
-                                    height: windowRef.current.offsetHeight
-                                });
-                            }
+                            // `position` is left alone, so Restore puts the window back
+                            setIsMaximized(!isMaximized);
                         }}
                     />
                     <button

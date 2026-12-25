@@ -79,12 +79,24 @@ describe('Window component', () => {
       left: '0px', 
       top: '0px', 
       width: '100%', 
-      height: 'calc(100% - 30px)' 
+      height: 'calc(100% - 36px)' 
     });
 
     // Restore
     await user.dblClick(titleBar);
     expect(win).toHaveStyle({ width: '400px', height: '300px' });
+  });
+
+  /**
+   * A window whose usual spot is off the screen opens where all of it shows.
+   */
+  test('opens fully on screen, above the Taskbar', () => {
+    const { container } = render(
+      <Window title="Low" defaultPosition={{ x: 900, y: 700 }} width={400} height={300} />
+    );
+    const win = container.querySelector('.window');
+    expect(win.style.left).toBe(`${window.innerWidth - 400}px`);
+    expect(win.style.top).toBe(`${window.innerHeight - 36 - 300}px`);
   });
 
   /**
@@ -131,9 +143,20 @@ describe('Window component', () => {
     // Simulate drag
     const { fireEvent } = await import('@testing-library/react');
     fireEvent.mouseDown(titleBar, { button: 0, clientX: 150, clientY: 150 });
-    fireEvent.mouseMove(document, { clientX: 400, clientY: 300 });
+    // The page inside Internet Explorer must not swallow the drag
+    expect(document.body).toHaveClass('window-dragging');
+    fireEvent.mouseMove(document, { clientX: 400, clientY: 300, buttons: 1 });
     fireEvent.mouseUp(document);
 
+    expect(win.style.left).toBe('350px');
+    expect(win.style.top).toBe('250px');
+    expect(document.body).not.toHaveClass('window-dragging');
+
+    // If the button was let go where this page could not see it, the next move
+    // ends the drag instead of leaving the window stuck to the pointer
+    fireEvent.mouseDown(titleBar, { button: 0, clientX: 150, clientY: 150 });
+    fireEvent.mouseMove(document, { clientX: 200, clientY: 200, buttons: 0 });
+    fireEvent.mouseMove(document, { clientX: 250, clientY: 260, buttons: 1 });
     expect(win.style.left).toBe('350px');
     expect(win.style.top).toBe('250px');
   });

@@ -2,7 +2,7 @@ import React, { useState, useCallback, useEffect } from 'react';
 import './App.css';
 import Desktop from './components/Desktop/Desktop';
 import Taskbar from './components/Taskbar/Taskbar';
-import { canOpenWindow, MAX_WINDOWS } from './utils/windowLimit';
+import { canOpenWindow, MAX_WINDOWS, topWindowId } from './utils/windowLimit';
 import { getAppComponent } from './config/appComponents';
 import { appWindow } from './config/apps';
 import LogonScreen from './components/Session/LogonScreen';
@@ -94,14 +94,10 @@ function App({ initialPhase = 'logon' }) {
       return newWindows;
     });
     
-    // If we're closing the active window, set a new active window. Reading the
-    // latest value here means a window that opens another and then closes itself
-    // (the Run box) leaves the newly opened window active.
-    setActiveWindowId(current => {
-      if (current !== windowId) return current;
-      const remainingWindowIds = Object.keys(openWindows).filter(id => id !== windowId);
-      return remainingWindowIds.length > 0 ? remainingWindowIds[remainingWindowIds.length - 1] : null;
-    });
+    // If we're closing the active window, the one now on top becomes active.
+    // Reading the latest value here means a window that opens another and then
+    // closes itself (the Run box) leaves the newly opened window active.
+    setActiveWindowId(current => (current === windowId ? topWindowId(openWindows, windowId) : current));
   }, [openWindows]);
 
   // Focus a window (bring to front)
@@ -142,15 +138,7 @@ function App({ initialPhase = 'logon' }) {
     
     // If minimizing the active window, find the next window to focus
     if (isMinimized && activeWindowId === windowId) {
-      const visibleWindows = Object.entries(openWindows)
-        .filter(([id, window]) => id !== windowId && !window.isMinimized)
-        .sort((a, b) => b[1].zIndex - a[1].zIndex);
-      
-      if (visibleWindows.length > 0) {
-        setActiveWindowId(visibleWindows[0][0]);
-      } else {
-        setActiveWindowId(null);
-      }
+      setActiveWindowId(topWindowId(openWindows, windowId));
     } else if (!isMinimized) {
       // When restoring, make it active
       handleWindowFocus(windowId);

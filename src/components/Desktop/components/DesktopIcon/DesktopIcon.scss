@@ -10,6 +10,7 @@
     padding: 4px;
     cursor: var(--cursor-hand, pointer);
     text-align: center;
+    user-select: none; // a double click must not leave the picture tinted blue
     margin: 2px 5px;
     border: 1px solid transparent; // keeps the icon still when the highlight border appears
     box-sizing: border-box;

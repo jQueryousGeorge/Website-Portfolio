@@ -91,11 +91,22 @@ const MENU_ITEMS = [
 // The Start menu sits this far above the bottom of the screen (StartMenu.scss).
 const MENU_BOTTOM_GAP = 30;
 
+const ITEM_SELECTOR = ':scope > [role="menuitem"]';
+
+function focusFirstItem(menuEl) {
+    const first = menuEl && menuEl.querySelector(ITEM_SELECTOR);
+    if (first) first.focus();
+}
+
 // One fly-out menu. It opens level with the item that owns it, as in Windows
 // 95, and is then nudged up (or left) just far enough to stay on screen, so a
 // long menu such as Programs or Games is never cut off by the Taskbar.
-const Submenu = ({ level, children }) => {
+//
+// `focusFirst` is set when the menu was opened from the keyboard: the first
+// entry then takes the focus.
+const Submenu = ({ level, focusFirst, children }) => {
     const ref = useRef(null);
+    const focusFirstRef = useRef(focusFirst);
     const [shift, setShift] = useState(null);
 
     useLayoutEffect(() => {
@@ -112,12 +123,14 @@ const Submenu = ({ level, children }) => {
         const up = overflowY > 0 ? Math.min(overflowY, Math.max(0, rect.top - drift)) : 0;
         const left = overflowX > 0 ? Math.min(overflowX, Math.max(0, rect.left)) : 0;
         if (up > 0 || left > 0) setShift({ up, left });
+        if (focusFirstRef.current) focusFirstItem(el);
     }, []);
 
     return (
         <div
             ref={ref}
             className={`submenu level-${level}`}
+            role="menu"
             style={shift ? { top: -2 - shift.up, left: `calc(100% - ${shift.left}px)` } : undefined}
             onMouseDown={(e) => {
                 e.stopPropagation();
@@ -131,8 +144,30 @@ const Submenu = ({ level, children }) => {
     );
 };
 
-const StartMenu = ({ isOpen, onClose, onOpenWindow, onShutDown }) => {
+// `openedByKeyboard` puts the focus on the first entry when the menu opens. The
+// arrow keys then move through it, Enter or Space opens an entry, Right and Left
+// go in and out of a fly-out, and Esc closes the menu.
+const StartMenu = ({ isOpen, openedByKeyboard = false, onClose, onOpenWindow, onShutDown }) => {
     const [activeSubmenuByLevel, setActiveSubmenuByLevel] = useState({});
+    const contentRef = useRef(null);
+    // True while the last fly-out was opened with a key rather than the mouse
+    const [keyboardNav, setKeyboardNav] = useState(false);
+
+    useEffect(() => {
+        if (isOpen && openedByKeyboard) focusFirstItem(contentRef.current);
+    }, [isOpen, openedByKeyboard]);
+
+    useEffect(() => {
+        if (!isOpen) return undefined;
+        const handleEscape = (e) => {
+            if (e.key !== 'Escape') return;
+            onClose();
+            const startButton = document.querySelector('.start-button');
+            if (startButton) startButton.focus();
+        };
+        document.addEventListener('keydown', handleEscape);
+        return () => document.removeEventListener('keydown', handleEscape);
+    }, [isOpen, onClose]);
 
     // Forget which submenus were open whenever the menu closes, so it always
     // reopens at the top level.
@@ -186,9 +221,39 @@ const StartMenu = ({ isOpen, onClose, onOpenWindow, onShutDown }) => {
         });
     };
 
+    const handleItemKeyDown = (event, item, level) => {
+        // A key pressed inside a fly-out also bubbles through the entry that owns it
+        if (event.target !== event.currentTarget) return;
+        const el = event.currentTarget;
+        const siblings = [...el.parentElement.querySelectorAll(ITEM_SELECTOR)];
+        const step = { ArrowDown: 1, ArrowUp: -1 }[event.key];
+        const isEnter = event.key === 'Enter' || event.key === ' ';
+
+        if (step) {
+            const next = (siblings.indexOf(el) + step + siblings.length) % siblings.length;
+            siblings[next].focus();
+        } else if (item.hasSubmenu && (isEnter || event.key === 'ArrowRight')) {
+            const openFlyout = el.querySelector(':scope > [role="menu"]');
+            if (openFlyout) {
+                focusFirstItem(openFlyout); // already opened by the mouse
+            } else {
+                setKeyboardNav(true);
+                handleMouseEnter(item, level);
+            }
+        } else if (isEnter) {
+            handleItemClick(item, event);
+        } else if (event.key === 'ArrowLeft' && level > 0) {
+            el.parentElement.closest('[role="menuitem"]').focus();
+            handleMouseEnter(null, level - 1);
+        } else {
+            return;
+        }
+        event.preventDefault();
+    };
+
     const renderMenuItem = (item, level = 0, index = 0) => {
         if (item.type === 'separator') {
-            return <div key={`separator-${level}-${index}`} className="menu-separator" />;
+            return <div key={`separator-${level}-${index}`} className="menu-separator" role="separator" />;
         }
 
         const isActiveAtLevel = activeSubmenuByLevel[level] === item.id;
@@ -198,14 +263,20 @@ const StartMenu = ({ isOpen, onClose, onOpenWindow, onShutDown }) => {
                 key={item.id}
                 className={`menu-item ${item.hasSubmenu ? 'has-submenu' : ''} ${isActiveAtLevel ? 'active' : ''}`}
                 onClick={(e) => handleItemClick(item, e)}
-                onMouseEnter={() => handleMouseEnter(item, level)}
+                onMouseEnter={() => { setKeyboardNav(false); handleMouseEnter(item, level); }}
+                onKeyDown={(e) => handleItemKeyDown(e, item, level)}
+                role="menuitem"
+                tabIndex={-1}
+                aria-label={item.label}
+                aria-haspopup={item.hasSubmenu ? 'menu' : undefined}
+                aria-expanded={item.hasSubmenu ? isActiveAtLevel : undefined}
             >
                 <span className="menu-icon">{item.icon}</span>
                 <span className="menu-label">{item.label}</span>
                 {item.hasSubmenu && <span className="submenu-arrow">▶</span>}
 
                 {item.hasSubmenu && isActiveAtLevel && item.submenu && (
-                    <Submenu level={level + 1}>
+                    <Submenu level={level + 1} focusFirst={keyboardNav}>
                         {item.submenu.map((subItem, subIndex) => renderMenuItem(subItem, level + 1, subIndex))}
                     </Submenu>
                 )}
@@ -233,7 +304,7 @@ const StartMenu = ({ isOpen, onClose, onOpenWindow, onShutDown }) => {
                         <span className="version">95</span>
                     </div>
                 </div>
-                <div className="start-menu-content">
+                <div className="start-menu-content" ref={contentRef} role="menu" aria-label="Start menu">
                     {MENU_ITEMS.map((item, idx) => renderMenuItem(item, 0, idx))}
                 </div>
             </div>

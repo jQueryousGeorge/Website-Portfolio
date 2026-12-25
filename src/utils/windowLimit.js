@@ -10,4 +10,11 @@ export function canOpenWindow(openWindows, windowId, max = MAX_WINDOWS) {
     return Object.keys(openWindows).length < max;
 }
 
-
+// The id of the front-most window that is not minimized, leaving out one that is
+// being closed or minimized. Null when nothing is left on screen.
+export function topWindowId(openWindows, excludedId) {
+    const visible = Object.values(openWindows || {})
+        .filter((win) => win.id !== excludedId && !win.isMinimized)
+        .sort((a, b) => b.zIndex - a.zIndex);
+    return visible.length > 0 ? visible[0].id : null;
+}

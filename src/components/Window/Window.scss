@@ -47,6 +47,7 @@
 
 .title-bar {
     height: 18px;
+    flex-shrink: 0;
     background: #808080;
     color: #c0c0c0;
     display: flex;
@@ -147,6 +148,12 @@
     // Windows 95 button hover effect
     &:hover {
         background-color: #e0e0e0;
+    }
+
+    // Shown for keyboard users only; a mouse click does not draw it
+    &:focus-visible {
+        outline: 1px dotted #000000;
+        outline-offset: -3px;
     }
     
     // Icons for the buttons
@@ -277,6 +284,12 @@
         background-image: url("data:image/svg+xml,%3Csvg width='8' height='8' viewBox='0 0 8 8' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M2 0v8l4-4z' fill='%23000'/%3E%3C/svg%3E");
     }
 }
+// Added to <body> while a window is dragged (see Window.jsx): the page inside
+// Internet Explorer must not swallow the mouse events that move the window.
+.window-dragging iframe {
+    pointer-events: none;
+}
+
 // Phones and small tablets: a draggable 600px window doesn't fit, so every window
 // opens full-screen above the taskbar. The !important rules override the inline
 // position and size that Window.jsx sets for desktop screens.
@@ -296,6 +309,7 @@
 
     .title-bar {
         height: 28px;
+        flex-shrink: 0;
         cursor: var(--cursor-arrow, default);
     }
 
