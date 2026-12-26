@@ -36,27 +36,27 @@ const HELP_TOPICS = [
         title: 'Moving and closing windows',
         paragraphs: [
             'Drag a window by its blue title bar to move it.',
-            'The three buttons at the top-right of a window minimize, maximize and close it. Double-clicking the title bar also maximizes it.',
-            'Every open window has a button on the Taskbar. Click it to switch to that window, or right-click it to minimize or close.'
+            'The three buttons at the top-right of a window -- minimize, maximize, and close, close the app. Double-clicking the title bar also maximizes it.',
+            'Every open window has a button on the Taskbar. Click it to switch to that window, or right-click it to minimize or close it from the Taskbar.'
         ]
     },
     {
         id: 'run',
         title: 'The Run box',
         paragraphs: [
-            'Try out the Windows Run Application! Go to the Start Menu -> Click the Run app/icon, then type a command and press Enter.',
-            'Try notepad, calc, control or winver.',
-            `Every command is listed in the ${RUN_COMMANDS_FILE_NAME} file. To access it, go to Windows Explorer and open Computer Files (or just click the wee button below haha).`
+            'Try out the Windows Run Application! Go to the Start Menu -> Click the "Run" app/icon, then type a command and press Enter.',
+            'Try these commands: "notepad", "calc", "control", or "winver".',
+            `Every command is listed in a document,  "${RUN_COMMANDS_FILE_NAME}", in my computer files folder. To access it, go to Windows Explorer and open "Computer Files" (or just click the wee button below haha).`
         ],
         action: { label: 'Show all commands', appId: 'runCommandsFile' }
     },
-    // Only shown once a resume PDF is set in config/profile.js
+    // Only shown once a resume PDF is set in `config/profile`.js
     ...(PROFILE_LINKS.resume ? [{
         id: 'resume',
         title: "Finding Tyler's resume",
         paragraphs: [
-            'Click Start, then Documents, then Resume.doc. The resume opens as a PDF in a new browser tab.',
-            'You can also type resume into the Run box (application), or open the resume using the printing service (Start -> Settings -> Printers, then click "Resume Printer" to print the resume.'
+            'Click Start, then Documents, then "Resume.doc". The resume opens as a PDF in a new browser tab.',
+            'You can also use the "resume" command inside the Run applicartion -- OR, open the resume using the printing service (Start -> Settings -> Printers, then click "Resume Printer" to print the resume!'
         ],
         action: { label: 'Open Printers', appId: 'printers' }
     }] : []),
@@ -64,8 +64,8 @@ const HELP_TOPICS = [
         id: 'contact',
         title: 'Contacting Tyler',
         paragraphs: [
-            'Need to get ahold of me? Open "Contact Me" on the Desktop to send me a message (an email) with the contact form.',
-            'The same window has links to LinkedIn and GitHub, too!'
+            'Need to get ahold of me? Open "Contact Me" on the Desktop to send me a message (an email) using the quick-and-easy contact form.',
+            '** TIP : the Contact Me application has two shortcuts (links) to my LinkedIn and GitHub!'
         ],
         action: { label: 'Open Contact Me', appId: 'contact' }
     },
@@ -73,8 +73,8 @@ const HELP_TOPICS = [
         id: 'touch',
         title: 'Using a phone or tablet',
         paragraphs: [
-            'Using mobile? Tap any icon once to open it. There is no need to double-tap.',
-            'Windows open as full-screens on small screens. Use the buttons at the top-right of a window to close it.'
+            'Using mobile? Tap any icon *once* to open it. There is no need to double-tap.',
+            'On mobile, app windows open in full-screen. Use the buttons in the top-right corner as you would on a desktop to close the opened window.'
         ]
     },
     {
@@ -82,9 +82,9 @@ const HELP_TOPICS = [
         title: 'Shutting down and restarting',
         paragraphs: [
             'Ready to log off?',
-            'Click Start, then Shut Down... to shut down, restart, restart in MS-DOS mode, or log on again.',
-            'Nothing is ever lost on sign-off! Click anywhere on the "safe to turn off" screen, or type "RESTART" if youre in MS-DOS mode, to come back.',
-            'The log-on box is only for show! Any user name you enter, or any password you enter, is not acknowledged -- you do not even need to enter a name or password at all; just click "Log In"! Again, this feature is just for show and nothing you type is saved.'
+            'Click Start, then Shut Down... to either shut down, restart, restart in MS-DOS mode, or sign off and log back on again.',
+            'Nothing is ever lost on sign-off (*** assuming you do not refresh the entire webpage)! Click anywhere on the "safe to turn off" screen (after shutting down), or type "RESTART" if youre in MS-DOS mode, to come back.',
+            'The log-on box is only for show! Any username or any password you enter is NOT acknowledged -- you do not even need to enter a username or password at all when signing in; just click "Log In"! Again, this feature is just for show and nothing you type is saved.'
         ]
     },
     {
