@@ -123,14 +123,25 @@ describe('WindowsExplorer', () => {
     expect(tree().getByRole('button', { name: 'Program Files' })).toBeInTheDocument();
   });
 
-  test('Online Services holds only Internet Explorer', () => {
+  test('Online Services holds Internet Explorer and the two web links', () => {
     const onOpenWindow = jest.fn();
     render(<OnlineServices onOpenWindow={onOpenWindow} />);
-    expect(contents().getAllByRole('button')).toHaveLength(1);
+    expect(contents().getAllByRole('button')).toHaveLength(3);
     fireEvent.doubleClick(contents().getByRole('button', { name: 'Internet Explorer' }));
     expect(onOpenWindow).toHaveBeenLastCalledWith(expect.objectContaining({ id: 'internetExplorerWindow' }));
     fireEvent.click(tree().getByRole('button', { name: 'Desktop' }));
     expect(onOpenWindow).toHaveBeenLastCalledWith(expect.objectContaining({ id: 'windowsExplorerWindow' }));
+  });
+
+  test.each([
+    ['GitHub', 'https://github.com/jQueryousGeorge'],
+    ['LinkedIn', 'https://www.linkedin.com/in/t-skidmore']
+  ])('%s in Online Services opens in a new tab', (name, url) => {
+    const open = jest.spyOn(window, 'open').mockImplementation(() => null);
+    render(<OnlineServices onOpenWindow={jest.fn()} />);
+    fireEvent.doubleClick(contents().getByRole('button', { name }));
+    expect(open).toHaveBeenCalledWith(url, '_blank', 'noopener,noreferrer');
+    open.mockRestore();
   });
 
   test('a path that does not exist stays on a real folder', () => {

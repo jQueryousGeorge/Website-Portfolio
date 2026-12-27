@@ -6,6 +6,7 @@ import FolderView, { appItems } from '../FolderView/FolderView';
 import MenuBar from '../shared/MenuBar';
 import folderIcon from '../../../assets/icons/folder.ico';
 import resumeIcon from '../../../assets/icons/win95/resume.png';
+import webLinkIcon from '../../../assets/icons/explorer/mshtml_32537.ico';
 import { PROFILE_LINKS, openResume } from '../../../config/profile';
 import { folderSizeText } from './fileSizes';
 import {
@@ -156,12 +157,26 @@ const WindowsExplorer = ({ onOpenWindow, onTitleChange }) => {
     );
 };
 
+// The web links in Online Services. Each opens in a new browser tab. The addresses
+// come from config/profile.js, and a link left blank there is not listed.
+const ONLINE_SERVICES_LINKS = [
+    { id: 'github', label: 'GitHub', url: PROFILE_LINKS.github },
+    { id: 'linkedin', label: 'LinkedIn', url: PROFILE_LINKS.linkedin }
+]
+    .filter((link) => link.url)
+    .map(({ id, label, url }) => ({
+        id,
+        label,
+        icon: webLinkIcon,
+        onOpen: () => window.open(url, '_blank', 'noopener,noreferrer')
+    }));
+
 // A second Explorer window that only ever shows the Online Services folder. Going
 // to the Desktop from here opens the main Explorer window.
 export const OnlineServices = ({ onOpenWindow }) => (
     <ExplorerFrame
         folderName="Online Services"
-        items={appItems(['internetExplorer'], onOpenWindow)}
+        items={[...appItems(['internetExplorer'], onOpenWindow), ...ONLINE_SERVICES_LINKS]}
         size={folderSizeText([{ id: 'internetExplorer', type: 'app', appId: 'internetExplorer' }])}
         treeId="onlineServices"
         onGoTo={() => onOpenWindow && onOpenWindow(appWindow('windowsExplorer'))}
