@@ -71,9 +71,11 @@ function buildLookup() {
         (entry.aliases || []).forEach((alias) => add(alias, toResult(entry)));
     });
 
-    // A program's own name also works (e.g. "Internet Explorer.exe").
+    // A program's own name also works (e.g. "Internet Explorer.exe"). Error
+    // messages are left out: only the thing that failed can show one.
     Object.keys(APPS).forEach((appId) => {
         const app = APPS[appId];
+        if (app.closeOnly) return;
         const result = { type: 'app', appId };
         add(app.title, result);
         add(app.shortTitle, result);

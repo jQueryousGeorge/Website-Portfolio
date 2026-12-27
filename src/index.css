@@ -39,3 +39,20 @@ input[type='range'] {
 a[href] {
   cursor: var(--cursor-hand);
 }
+
+/* Tapping twice quickly (e.g. on the Calculator's buttons) must not zoom the page.
+   Pinching to zoom still works, for anyone who needs larger text. */
+html {
+  touch-action: manipulation;
+}
+
+/* iPhones zoom the page in when a text box with text under 16px is selected, which
+   pushes a window's Close button off the screen. !important because each app sets
+   its own smaller size. */
+@media (pointer: coarse) {
+  input:not([type='checkbox']):not([type='radio']):not([type='range']),
+  textarea,
+  select {
+    font-size: 16px !important;
+  }
+}

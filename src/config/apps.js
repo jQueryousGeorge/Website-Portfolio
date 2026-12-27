@@ -39,6 +39,11 @@ import wordpadDocumentIcon from '../assets/icons/win95/wordpad_document.png';
 import soundsIcon from '../assets/icons/win95/sounds.png';
 import soundsIcon16 from '../assets/icons/win95/sounds_16.png';
 import exchangeIcon16 from '../assets/icons/win95/exchange_16.png';
+import onlineServicesIcon from '../assets/icons/explorer/inetcpl_1319.ico';
+import onlineServicesIcon16 from '../assets/icons/explorer/online_services_16.png';
+import exclamationIcon from '../assets/icons/explorer/exclamation.ico';
+import errorIcon from '../assets/icons/explorer/user_4.ico';
+import errorIcon16 from '../assets/icons/explorer/error_16.png';
 import welcomeIcon from '../assets/icons/win95/bulb.png';
 
 // Exported so Windows Explorer can show the same icon for the commands file.
@@ -46,9 +51,15 @@ export const RUN_COMMANDS_FILE_ICON = scriptFileIcon;
 
 export const RUN_COMMANDS_FILE_NAME = 'commands-for-run-program.txt';
 
+// The folder Windows Explorer opens in.
+export const EXPLORER_ROOT_PATH = 'C:\\Windows\\Users\\Tyler_Portfolio\\Desktop';
+
 // Fields: `icon` is the 32px icon used on the Desktop and in folders. `smallIcon`
 // is an optional 16px version for the window's title bar and Taskbar button.
 // `noTitleIcon` marks dialog boxes, which have no title-bar icon in Windows 95.
+// `fixedSize` marks windows that always keep their width and height: they cannot be
+// maximized or resized, and they do not fill the screen on a phone.
+// `closeOnly` marks message boxes, which have no Minimize or Maximize button.
 export const APPS = {
     // Portfolio sections
     aboutMe: { windowId: 'aboutMeWindow', title: 'About Me', icon: aboutMeIcon, width: 500, height: 400, defaultPosition: { x: 150, y: 100 } },
@@ -66,10 +77,10 @@ export const APPS = {
     // Programs
     notepad: { windowId: 'notepadWindow', title: 'Untitled - Notepad', shortTitle: 'Notepad', icon: notepadIcon, smallIcon: notepadIcon16, width: 600, height: 450, defaultPosition: { x: 100, y: 180 } },
     wordpad: { windowId: 'wordpadWindow', title: 'Document - WordPad', shortTitle: 'WordPad', icon: wordpadIcon, smallIcon: wordpadDocumentIcon, width: 640, height: 460, defaultPosition: { x: 130, y: 70 } },
-    calculator: { windowId: 'calculatorWindow', title: 'Calculator', icon: calculatorIcon, width: 320, height: 380, defaultPosition: { x: 120, y: 120 } },
-    windowsExplorer: { windowId: 'windowsExplorerWindow', title: 'Windows Explorer', icon: windowsExplorerIcon, width: 680, height: 480, defaultPosition: { x: 200, y: 120 } },
+    calculator: { windowId: 'calculatorWindow', title: 'Calculator', icon: calculatorIcon, fixedSize: true, width: 320, height: 336, defaultPosition: { x: 120, y: 120 } },
+    windowsExplorer: { windowId: 'windowsExplorerWindow', title: `Exploring - ${EXPLORER_ROOT_PATH}`, shortTitle: 'Windows Explorer', icon: windowsExplorerIcon, width: 680, height: 480, defaultPosition: { x: 200, y: 120 } },
     internetExplorer: { windowId: 'internetExplorerWindow', title: 'Internet Explorer', icon: ieIcon, width: 800, height: 600, defaultPosition: { x: 100, y: 100 } },
-    run: { windowId: 'runDialogWindow', title: 'Run', icon: runIcon, noTitleIcon: true, width: 420, height: 185, defaultPosition: { x: 100, y: 100 } },
+    run: { windowId: 'runDialogWindow', title: 'Run', icon: runIcon, noTitleIcon: true, fixedSize: true, width: 420, height: 185, defaultPosition: { x: 100, y: 100 } },
     help: { windowId: 'helpWindow', title: 'Help Topics: Windows 95 Portfolio', shortTitle: 'Help', icon: helpIcon, smallIcon: helpIcon16, noTitleIcon: true, width: 640, height: 460, defaultPosition: { x: 140, y: 90 } },
     welcome: { windowId: 'welcomeWindow', title: 'Welcome', icon: welcomeIcon, noTitleIcon: true, width: 520, height: 400, defaultPosition: { x: 120, y: 60 } },
     solitaire: { windowId: 'solitaireInfoWindow', title: "Solitaire '95", icon: solitaireIcon, width: 420, height: 260, defaultPosition: { x: 160, y: 140 } },
@@ -81,7 +92,12 @@ export const APPS = {
     displayProperties: { windowId: 'displayPropertiesWindow', title: 'Display Properties', shortTitle: 'Display', icon: displayIcon, smallIcon: displayIcon16, noTitleIcon: true, width: 370, height: 520, defaultPosition: { x: 240, y: 100 } },
     systemProperties: { windowId: 'systemPropertiesWindow', title: 'System Properties', shortTitle: 'System', icon: myComputerIcon, noTitleIcon: true, width: 420, height: 400, defaultPosition: { x: 260, y: 120 } },
     dateTime: { windowId: 'dateTimeWindow', title: 'Date/Time Properties', shortTitle: 'Date/Time', icon: dateTimeIcon, smallIcon: dateTimeIcon16, noTitleIcon: true, width: 300, height: 360, defaultPosition: { x: 280, y: 110 } },
-    sounds: { windowId: 'soundsWindow', title: 'Sounds Properties', shortTitle: 'Sounds', icon: soundsIcon, smallIcon: soundsIcon16, noTitleIcon: true, width: 360, height: 300, defaultPosition: { x: 230, y: 130 } }
+    sounds: { windowId: 'soundsWindow', title: 'Sounds Properties', shortTitle: 'Sounds', icon: soundsIcon, smallIcon: soundsIcon16, noTitleIcon: true, width: 360, height: 300, defaultPosition: { x: 230, y: 130 } },
+    onlineServices: { windowId: 'onlineServicesWindow', title: 'Exploring - Online Services', shortTitle: 'Online Services', icon: onlineServicesIcon, smallIcon: onlineServicesIcon16, width: 640, height: 400, defaultPosition: { x: 240, y: 160 } },
+
+    // Error messages (their text is in appComponents.js)
+    taskFailedError: { windowId: 'taskFailedErrorWindow', title: 'Error', shortTitle: 'Task Failed', icon: exclamationIcon, smallIcon: errorIcon16, fixedSize: true, closeOnly: true, width: 320, height: 150, defaultPosition: { x: 380, y: 270 } },
+    accessDeniedError: { windowId: 'accessDeniedErrorWindow', title: 'Error', shortTitle: 'Access Denied', icon: errorIcon, smallIcon: errorIcon16, fixedSize: true, closeOnly: true, width: 340, height: 180, defaultPosition: { x: 370, y: 250 } }
 };
 
 // Icons on the Desktop, top to bottom.
@@ -117,6 +133,8 @@ export function appWindow(appId) {
         icon: app.icon,
         smallIcon: app.smallIcon,
         noTitleIcon: Boolean(app.noTitleIcon),
+        fixedSize: Boolean(app.fixedSize),
+        closeOnly: Boolean(app.closeOnly),
         contentType: 'component',
         defaultPosition: app.defaultPosition,
         width: app.width,

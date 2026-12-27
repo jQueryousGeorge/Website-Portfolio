@@ -31,7 +31,8 @@
 
 .run-input {
     flex: 1;
-    height: 20px;
+    min-width: 0;
+    height: 24px;
     border: 2px solid;
     border-left-color: #808080;
     border-top-color: #808080;
@@ -45,7 +46,7 @@
 
 .run-dropdown-toggle {
     width: 20px;
-    height: 18px;
+    height: 24px;
     border: 2px solid;
     border-left-color: #ffffff;
     border-top-color: #ffffff;

@@ -199,6 +199,19 @@
     gap: 12px;
 }
 
+// About Me: a heading with a picture on its left
+.portfolio-section .icon-heading {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    img {
+        width: 32px;
+        height: 32px;
+        image-rendering: pixelated;
+    }
+}
+
 // A thin etched line and a row of buttons at the foot of a section
 .portfolio-section .section-rule {
     border: none;
@@ -214,9 +227,19 @@
     margin: 8px 0 4px;
 
     .win95-button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
         min-width: 140px;
         padding: 5px 14px;
         font-family: inherit;
         font-size: 13px;
+
+        img {
+            width: 16px;
+            height: 16px;
+            image-rendering: pixelated;
+        }
     }
 }

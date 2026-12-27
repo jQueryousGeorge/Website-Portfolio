@@ -88,6 +88,23 @@ describe('Window component', () => {
   });
 
   /**
+   * A fixed-size window (Calculator, Run) cannot be maximized.
+   */
+  test('a fixed-size window cannot be maximized', async () => {
+    const user = userEvent.setup();
+    const { container } = render(
+      <Window title="Fixed" width={320} height={380} fixedSize />
+    );
+    const win = container.querySelector('.window');
+
+    expect(screen.getByLabelText('Maximize')).toBeDisabled();
+    await user.click(screen.getByLabelText('Maximize'));
+    await user.dblClick(container.querySelector('.title-bar'));
+    expect(win).toHaveClass('fixed-size');
+    expect(win).toHaveStyle({ width: '320px', height: '380px' });
+  });
+
+  /**
    * A window whose usual spot is off the screen opens where all of it shows.
    */
   test('opens fully on screen, above the Taskbar', () => {

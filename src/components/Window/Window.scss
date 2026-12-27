@@ -20,7 +20,7 @@
     
     &.active {
         .title-bar {
-            background: linear-gradient(90deg, #000080, #1084d0);
+            background: #000080;
             color: white;
         }
     }
@@ -43,10 +43,22 @@
         cursor: nwse-resize;
         z-index: 10;
     }
+
+    // Calculator and Run (`fixedSize` in config/apps.js) never change size. They
+    // only shrink on a screen too small for them, where the content then scrolls.
+    &.fixed-size {
+        resize: none;
+        max-width: 100%;
+        max-height: calc(100% - 36px);
+
+        &::after {
+            display: none;
+        }
+    }
 }
 
 .title-bar {
-    height: 18px;
+    height: 24px;
     flex-shrink: 0;
     background: #808080;
     color: #c0c0c0;
@@ -57,24 +69,12 @@
     cursor: move;
     user-select: none;
     font-weight: bold;
-    font-size: 12px;
+    font-size: 13px;
     line-height: 1;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
     position: relative;
-    
-    // Windows 95 title bar pattern overlay
-    &::before {
-        content: '';
-        position: absolute;
-        top: 0;
-        left: 0;
-        right: 0;
-        bottom: 0;
-        background-image: url("data:image/svg+xml,%3Csvg width='4' height='4' viewBox='0 0 4 4' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 3h1v1H1V3zm2-2h1v1H3V1z' fill='%23ffffff' fill-opacity='0.2' fill-rule='evenodd'/%3E%3C/svg%3E");
-        pointer-events: none;
-    }
 }
 
 .title-bar-icon {
@@ -94,13 +94,8 @@
     text-overflow: ellipsis;
     white-space: nowrap;
     padding-right: 8px;
-    text-shadow: 1px 1px 1px rgba(0, 0, 0, 0.5);
     position: relative;
     z-index: 1;
-    
-    .window:not(.active) & {
-        text-shadow: 1px 1px 1px rgba(0, 0, 0, 0.3);
-    }
 }
 
 .title-bar-controls {
@@ -113,8 +108,8 @@
 }
 
 .title-bar-button {
-    width: 16px;
-    height: 14px;
+    width: 18px;
+    height: 17px;
     border: none;
     display: flex;
     align-items: center;
@@ -148,6 +143,20 @@
     // Windows 95 button hover effect
     &:hover {
         background-color: #e0e0e0;
+    }
+
+    // Greyed out, as on a window that cannot be maximized
+    &:disabled {
+        background-color: #c0c0c0;
+        border-color: #ffffff #808080 #808080 #ffffff;
+        padding: 0;
+        cursor: var(--cursor-arrow, default);
+
+        &::before {
+            background-color: #808080;
+            transform: none;
+            filter: drop-shadow(1px 1px 0 #ffffff);
+        }
     }
 
     // Shown for keyboard users only; a mouse click does not draw it
@@ -291,10 +300,11 @@
 }
 
 // Phones and small tablets: a draggable 600px window doesn't fit, so every window
-// opens full-screen above the taskbar. The !important rules override the inline
-// position and size that Window.jsx sets for desktop screens.
+// except the small fixed-size ones opens full-screen above the taskbar. The
+// !important rules override the inline position and size that Window.jsx sets for
+// desktop screens.
 @media (max-width: 768px) {
-    .window {
+    .window:not(.fixed-size) {
         left: 0 !important;
         top: 0 !important;
         width: 100% !important;
@@ -308,19 +318,26 @@
     }
 
     .title-bar {
-        height: 28px;
+        height: 32px;
         flex-shrink: 0;
         cursor: var(--cursor-arrow, default);
     }
 
     // Bigger close/minimize/maximize targets for fingers
     .title-bar-button {
-        width: 24px;
-        height: 22px;
+        width: 26px;
+        height: 24px;
     }
 
     .window-content {
         overflow: auto;
         -webkit-overflow-scrolling: touch;
+    }
+}
+
+// A phone held sideways is shorter than the Calculator
+@media (max-height: 420px) {
+    .window.fixed-size .window-content {
+        overflow: auto;
     }
 }

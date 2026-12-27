@@ -23,7 +23,7 @@ describe('App', () => {
     const open = jest.spyOn(window, 'open').mockImplementation(() => null);
     render(<App initialPhase="desktop" />);
     fireEvent.doubleClick(screen.getByRole('button', { name: 'About Me' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Open My Resume' }));
+    fireEvent.click(screen.getByRole('button', { name: "Tyler's Resume" }));
     expect(open).toHaveBeenCalledWith('/assets/Tyler-Skidmore-Resume.pdf', '_blank', 'noopener,noreferrer');
     fireEvent.click(screen.getByRole('button', { name: 'Open My Skills' }));
     expect(screen.getByRole('heading', { name: 'Skills' })).toBeInTheDocument();
@@ -114,7 +114,30 @@ describe('App', () => {
   test('Windows Explorer is on the Desktop', () => {
     render(<App initialPhase="desktop" />);
     fireEvent.doubleClick(screen.getByRole('button', { name: 'Windows Explorer' }));
-    expect(screen.getByText('C:\\Windows\\Users\\Tyler_Portfolio\\Desktop')).toBeInTheDocument();
+    const titleBar = () => document.querySelector('.window .title-bar-text');
+    expect(titleBar()).toHaveTextContent('Exploring - C:\\Windows\\Users\\Tyler_Portfolio\\Desktop');
+    fireEvent.doubleClick(screen.getByRole('button', { name: 'Computer Files' }));
+    expect(titleBar()).toHaveTextContent('Exploring - C:\\Windows\\Users\\Tyler_Portfolio\\Desktop\\Computer Files');
+  });
+
+  test('deleting in Windows Explorer opens an Error box that closes with Okay', () => {
+    render(<App initialPhase="desktop" />);
+    fireEvent.doubleClick(screen.getByRole('button', { name: 'Windows Explorer' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Skills' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Delete' }));
+    expect(screen.getByText('Task Failed Successfully')).toBeInTheDocument();
+    expect(document.querySelector('.window.active .title-bar-text')).toHaveTextContent('Error');
+    fireEvent.click(screen.getByRole('button', { name: 'Okay' }));
+    expect(screen.queryByText('Task Failed Successfully')).not.toBeInTheDocument();
+  });
+
+  test('an error opened from a window that is not in front still opens in front', () => {
+    render(<App initialPhase="desktop" />);
+    fireEvent.doubleClick(screen.getByRole('button', { name: 'Windows Explorer' }));
+    fireEvent.doubleClick(screen.getAllByRole('button', { name: 'Welcome' })[0]);
+    expect(document.querySelector('.window.active .title-bar-text')).toHaveTextContent('Welcome');
+    fireEvent.click(screen.getByRole('button', { name: 'Program Files' }));
+    expect(document.querySelector('.window.active .title-bar-text')).toHaveTextContent('Error');
   });
 
   test('My Computer holds every program', () => {

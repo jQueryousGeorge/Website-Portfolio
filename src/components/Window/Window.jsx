@@ -4,6 +4,9 @@ import './Window.scss';
 // The Taskbar's height including its border (Taskbar.scss). Windows stay above it.
 const TASKBAR_HEIGHT = 36;
 
+// Up to this width, Window.scss shows windows full-screen (except fixed-size ones)
+const PHONE_MAX_WIDTH = 768;
+
 const Window = ({
     children,
     title = 'Untitled',
@@ -15,12 +18,17 @@ const Window = ({
     defaultPosition = { x: 100, y: 100 },
     width = 400,
     height = 300,
+    fixedSize = false, // keeps its width and height: no maximizing or resizing
+    closeOnly = false, // a message box: Close is the only title-bar button
     isMinimized = false,
     zIndex = 1
 }) => {
     // On a short or narrow screen, open far enough up and left to be fully visible
     const [position, setPosition] = useState(() => ({
-        x: Math.max(0, Math.min(defaultPosition.x, window.innerWidth - width)),
+        // On a phone, a fixed-size window opens in the middle, as it can't be dragged by touch
+        x: fixedSize && window.innerWidth <= PHONE_MAX_WIDTH
+            ? Math.max(0, Math.round((window.innerWidth - width) / 2))
+            : Math.max(0, Math.min(defaultPosition.x, window.innerWidth - width)),
         y: Math.max(0, Math.min(defaultPosition.y, window.innerHeight - TASKBAR_HEIGHT - height))
     }));
     const [isDragging, setIsDragging] = useState(false);
@@ -28,12 +36,6 @@ const Window = ({
     const [isMaximized, setIsMaximized] = useState(false);
     const windowRef = useRef(null);
     const titleBarRef = useRef(null);
-
-    // Handle window focus when clicked
-    const handleFocus = (e) => {
-        if (onFocus) onFocus();
-        e.stopPropagation();
-    };
 
     // Handle window dragging
     const handleMouseDown = (e) => {
@@ -99,15 +101,23 @@ const Window = ({
 
     // Handle double click on title bar to maximize/restore
     const handleTitleBarDoubleClick = (e) => {
+        if (fixedSize) return;
         // A fast double click on a title-bar button is two clicks on that button
         if (e.target.closest('.title-bar-controls')) return;
         setIsMaximized(!isMaximized);
     };
 
+    // A fixed-size window also stays on screen when the screen itself changes size,
+    // such as when a phone is turned, so its Close button can always be reached
+    const left = fixedSize ? `max(0px, min(${position.x}px, calc(100% - ${width}px)))` : `${position.x}px`;
+    const top = fixedSize
+        ? `max(0px, min(${position.y}px, calc(100% - ${TASKBAR_HEIGHT + height}px)))`
+        : `${position.y}px`;
+
     const windowStyle = {
         position: 'absolute',
-        left: isMaximized ? 0 : `${position.x}px`,
-        top: isMaximized ? 0 : `${position.y}px`,
+        left: isMaximized ? 0 : left,
+        top: isMaximized ? 0 : top,
         width: isMaximized ? '100%' : `${width}px`,
         height: isMaximized ? `calc(100% - ${TASKBAR_HEIGHT}px)` : `${height}px`,
         zIndex: zIndex,
@@ -116,10 +126,13 @@ const Window = ({
 
     return (
         <div
-            className={`window ${isActive ? 'active' : ''}`}
+            className={`window ${isActive ? 'active' : ''} ${fixedSize ? 'fixed-size' : ''}`}
             style={windowStyle}
             ref={windowRef}
-            onClick={handleFocus}
+            // Comes to the front on press, not on release: a window that this click
+            // opens (such as an error message) must end up in front of this one
+            onMouseDown={() => { if (onFocus) onFocus(); }}
+            onClick={(e) => e.stopPropagation()}
         >
             <div
                 className="title-bar"
@@ -130,23 +143,24 @@ const Window = ({
                 {icon && <img className="title-bar-icon" src={icon} alt="" draggable={false} />}
                 <div className="title-bar-text">{title}</div>
                 <div className="title-bar-controls">
-                    <button
+                    {!closeOnly && <button
                         aria-label="Minimize"
                         className="title-bar-button minimize-button"
                         onClick={(e) => {
                             e.stopPropagation();
                             if (onMinimize) onMinimize();
                         }}
-                    />
-                    <button
+                    />}
+                    {!closeOnly && <button
                         aria-label={isMaximized ? 'Restore' : 'Maximize'}
                         className={`title-bar-button ${isMaximized ? 'restore-button' : 'maximize-button'}`}
+                        disabled={fixedSize}
                         onClick={(e) => {
                             e.stopPropagation();
                             // `position` is left alone, so Restore puts the window back
                             setIsMaximized(!isMaximized);
                         }}
-                    />
+                    />}
                     <button
                         aria-label="Close"
                         className="title-bar-button close-button"

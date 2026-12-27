@@ -19,15 +19,16 @@ import Welcome from '../components/apps/Welcome/Welcome';
 import Printers from '../components/apps/Printers/Printers';
 import Notepad from '../components/apps/Notepad/Notepad';
 import Calculator from '../components/apps/Calculator/Calculator';
-import WindowsExplorer from '../components/apps/WindowsExplorer/WindowsExplorer';
+import WindowsExplorer, { OnlineServices } from '../components/apps/WindowsExplorer/WindowsExplorer';
 import InternetExplorer from '../components/apps/InternetExplorer/InternetExplorer';
 import Run from '../components/apps/Run/Run';
 import Help from '../components/apps/Help/Help';
 import SolitaireInfo from '../components/apps/SolitaireInfo/SolitaireInfo';
 import MinesweeperInfo from '../components/apps/MinesweeperInfo/MinesweeperInfo';
 import WindowsMediaViewer from '../components/apps/WindowsMediaViewer/WindowsMediaViewer';
+import ErrorMessage from '../components/apps/ErrorMessage/ErrorMessage';
 import winverImg from '../assets/icons/winver_win_95.png';
-import { RUN_COMMANDS_FILE_NAME } from './apps';
+import { APPS, RUN_COMMANDS_FILE_NAME } from './apps';
 import { buildRunCommandsText } from './runCommands';
 
 const WinverViewer = () => <WindowsMediaViewer src={winverImg} alt="About Windows 95" />;
@@ -35,6 +36,18 @@ const WinverViewer = () => <WindowsMediaViewer src={winverImg} alt="About Window
 const RUN_COMMANDS_TEXT = buildRunCommandsText();
 const RunCommandsFile = () => (
     <Notepad initialText={RUN_COMMANDS_TEXT} fileName={RUN_COMMANDS_FILE_NAME} readOnly />
+);
+
+const TaskFailedError = ({ onCloseWindow }) => (
+    <ErrorMessage icon={APPS.taskFailedError.icon} buttonText="Okay" onCloseWindow={onCloseWindow}>
+        Task Failed Successfully
+    </ErrorMessage>
+);
+
+const AccessDeniedError = ({ onCloseWindow }) => (
+    <ErrorMessage icon={APPS.accessDeniedError.icon} onCloseWindow={onCloseWindow}>
+        You are logged on as a standard user. You must be logged on as an administrator to view this folder location&apos;s content.
+    </ErrorMessage>
 );
 
 export const APP_COMPONENTS = {
@@ -63,7 +76,10 @@ export const APP_COMPONENTS = {
     displayProperties: DisplayProperties,
     systemProperties: SystemProperties,
     dateTime: DateTime,
-    sounds: Sounds
+    sounds: Sounds,
+    onlineServices: OnlineServices,
+    taskFailedError: TaskFailedError,
+    accessDeniedError: AccessDeniedError
 };
 
 // The component for an app id, or undefined for an id that is not in the list.

@@ -70,6 +70,8 @@ function App({ initialPhase = 'logon' }) {
           icon: windowData.icon, // optional per-window icon
           smallIcon: windowData.smallIcon, // optional 16px icon for the title bar
           noTitleIcon: windowData.noTitleIcon,
+          fixedSize: windowData.fixedSize,
+          closeOnly: windowData.closeOnly,
           contentType: windowData.contentType,
           content: windowData.content,
           // Apps from the app list are looked up by id (see config/apps.js)
@@ -85,6 +87,15 @@ function App({ initialPhase = 'logon' }) {
     
     setActiveWindowId(windowData.id);
   }, [openWindows, nextZIndex]);
+
+  // Lets a program change its own title, as Windows Explorer does when it changes
+  // folder. An unchanged title changes nothing, so this is safe to call repeatedly.
+  const handleWindowTitleChange = useCallback((windowId, title) => {
+    setOpenWindows(prev => {
+      if (!prev[windowId] || prev[windowId].title === title) return prev;
+      return { ...prev, [windowId]: { ...prev[windowId], title } };
+    });
+  }, []);
 
   // Close a window
   const handleCloseWindow = useCallback((windowId) => {
@@ -208,6 +219,7 @@ function App({ initialPhase = 'logon' }) {
             onCloseWindow={handleCloseWindow}
             onWindowFocus={handleWindowFocus}
             onMinimizeWindow={handleMinimizeWindow}
+            onWindowTitleChange={handleWindowTitleChange}
             activeWindowId={activeWindowId}
           />
           <Taskbar

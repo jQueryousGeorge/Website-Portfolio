@@ -3,6 +3,12 @@ import './PortfolioSection.scss';
 import '../apps/shared/Win95Controls.scss';
 import { PROFILE, PROFILE_LINKS, openResume } from '../../config/profile';
 import { appWindow } from '../../config/apps';
+import signpostIcon from '../../assets/icons/fingerpost.ico';
+import nextIcon from '../../assets/icons/mdisp32_1.ico';
+import outsideWorkIcon from '../../assets/icons/wab32_1016.ico';
+import quickLinksIcon from '../../assets/icons/click.ico';
+import resumeIcon from '../../assets/icons/file_pin.ico';
+import skillsFolderIcon from '../../assets/icons/folder_exe.ico';
 
 const INTERESTS = [
     'Home server setup and maintenance',
@@ -11,6 +17,14 @@ const INTERESTS = [
     'Data structures, algorithms, calculus, and algorithm optimisations',
     'Apple Watch / wearables + health tracking'
 ];
+
+// A section heading with a small picture on its left
+const IconHeading = ({ icon, children }) => (
+    <h3 className="icon-heading">
+        <img src={icon} alt="" />
+        {children}
+    </h3>
+);
 
 const AboutMe = ({ onOpenWindow }) => {
     return (
@@ -23,7 +37,7 @@ const AboutMe = ({ onOpenWindow }) => {
                     <h2>{PROFILE.name}</h2>
                     <div className="about-headline">{PROFILE.headline}</div>
                     <div className="about-meta">{PROFILE.location}</div>
-                    <div className="about-meta">Open to: {PROFILE.openTo}</div>
+                    {/* <div className="about-meta">Open to: {PROFILE.openTo}</div> */}
                 </div>
             </div>
 
@@ -36,7 +50,7 @@ const AboutMe = ({ onOpenWindow }) => {
             </p>
             <p>Nice to meet you, and welcome to the site!</p>
 
-            <h3>How I got here</h3>
+            <IconHeading icon={signpostIcon}>How'd I get here?</IconHeading>
             <p>
                 I got into software development during my undergraduate in biology, actually.
                 During my junior year, I started to question what career I wanted to land in.
@@ -51,27 +65,29 @@ const AboutMe = ({ onOpenWindow }) => {
                 Kentucky!
             </p>
 
-            <h3>What's next</h3>
+            <IconHeading icon={nextIcon}>What's next?</IconHeading>
             <p>
-                As of December 2026, I am currently studying cloud solutions architecture, AWS
-                specifically (SAA-C03). I really enjoy this line of work as well as machine
-                learning, DevOps, and agentic workflows. Therefore, I would like to see myself in
-                one of these types of roles in the next 1 - 2 years.
+                Right now, I am currently studying cloud solutions architecture with the AWS
+                Cloud Solutions Architecture (Associate, SAA-C03) course. Additionally, I am expanding my software diversity by practising more, and more Java / Maven-related workflows in personal projects + agentic workflows for development -- applying agentic AI workflows to improve product engineering, application delivery, developer productivity, and security practices. Other worthy mentions include machine learning, DevOps, data structures and algorithms.
             </p>
 
-            <h3>Outside of work</h3>
+            <IconHeading icon={outsideWorkIcon}>Outside of work</IconHeading>
             <ul>
                 {INTERESTS.map((item) => <li key={item}>{item}</li>)}
             </ul>
 
             <hr className="section-rule" />
-            <h3>Quick links</h3>
+            <IconHeading icon={quickLinksIcon}>Quick links</IconHeading>
             <p>Short on time? These are the two things most visitors look for:</p>
             <div className="quick-links">
                 {PROFILE_LINKS.resume && (
-                    <button type="button" className="win95-button" onClick={openResume}>Open My Resume</button>
+                    <button type="button" className="win95-button" onClick={openResume}>
+                        <img src={resumeIcon} alt="" />
+                        Tyler's Resume
+                    </button>
                 )}
                 <button type="button" className="win95-button" onClick={() => onOpenWindow && onOpenWindow(appWindow('skills'))}>
+                    <img src={skillsFolderIcon} alt="" />
                     Open My Skills
                 </button>
             </div>

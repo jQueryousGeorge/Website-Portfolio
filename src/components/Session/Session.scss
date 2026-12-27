@@ -60,10 +60,11 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    height: 18px;
+    height: 24px; // same as .title-bar in Window.scss
     padding: 0 2px 0 4px;
     background-color: #000080;
     color: #ffffff;
+    font-size: 13px;
     font-weight: bold;
     user-select: none;
 }
@@ -74,8 +75,8 @@
 }
 
 .logon-title-button {
-    width: 16px;
-    height: 14px;
+    width: 18px;
+    height: 17px;
     box-sizing: border-box;
     padding: 0;
     display: inline-flex;

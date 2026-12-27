@@ -6,7 +6,7 @@ import { initialDesktopIcons } from '../../config/desktopIcons.js';
 import { appWindow } from '../../config/apps';
 
 
-const Desktop = ({ openWindows, onOpenWindow, onCloseWindow, onWindowFocus, onMinimizeWindow, activeWindowId }) => {
+const Desktop = ({ openWindows, onOpenWindow, onCloseWindow, onWindowFocus, onMinimizeWindow, onWindowTitleChange, activeWindowId }) => {
     // The icon picked with a single click. It stays highlighted until it is
     // opened or the visitor clicks anywhere else.
     const [selectedIconId, setSelectedIconId] = useState(null);
@@ -54,6 +54,8 @@ const Desktop = ({ openWindows, onOpenWindow, onCloseWindow, onWindowFocus, onMi
                         defaultPosition={window.position}
                         width={window.width}
                         height={window.height}
+                        fixedSize={window.fixedSize}
+                        closeOnly={window.closeOnly}
                         zIndex={window.zIndex}
                     >
                         {window.contentType === 'component' ? 
@@ -61,6 +63,7 @@ const Desktop = ({ openWindows, onOpenWindow, onCloseWindow, onWindowFocus, onMi
                                 <window.contentComponent 
                                     onOpenWindow={onOpenWindow} 
                                     onCloseWindow={() => onCloseWindow(id)}
+                                    onTitleChange={(title) => onWindowTitleChange && onWindowTitleChange(id, title)}
                                 /> : 
                                 <div>Component not found</div> :
                             <div className="window-text-content">{window.content}</div>

@@ -20,20 +20,29 @@ export function appItems(appIds, onOpenWindow) {
 // and with Enter or Space from the keyboard.
 //
 // items: [{ id, label, icon, glyph, onOpen }]
+// statusText: replaces the object count in the status bar. Pass null for no status bar.
+// onSelect: called with the id of the icon picked with a single click, or null
 // menus: the labels in the menu bar (for show only). Pass null for no menu bar.
 export const FOLDER_MENUS = ['File', 'Edit', 'View', 'Help'];
 
-const FolderView = ({ items, statusText, menus = FOLDER_MENUS }) => {
+const FolderView = ({ items, statusText, onSelect, menus = FOLDER_MENUS }) => {
     const status = statusText !== undefined ? statusText : `${items.length} object(s)`;
 
     // The icon picked with a single click. It stays highlighted until it is
-    // opened or the visitor clicks anywhere else.
+    // opened or the visitor clicks anywhere else, apart from a toolbar marked with
+    // `data-keeps-selection` whose buttons act on the picked icon.
     const [selectedId, setSelectedId] = useState(null);
     const listRef = useRef(null);
 
     useEffect(() => {
+        if (onSelect) onSelect(selectedId);
+    }, [selectedId, onSelect]);
+
+    useEffect(() => {
         if (selectedId === null) return undefined;
         const clearSelection = (e) => {
+            const keeper = e.target instanceof Element ? e.target.closest('[data-keeps-selection]') : null;
+            if (keeper && keeper.parentElement.contains(listRef.current)) return;
             const item = e.target instanceof Element ? e.target.closest('.folder-view-item') : null;
             if (!item || !listRef.current || !listRef.current.contains(item)) setSelectedId(null);
         };
@@ -73,7 +82,7 @@ const FolderView = ({ items, statusText, menus = FOLDER_MENUS }) => {
                     </div>
                 ))}
             </div>
-            <div className="folder-view-status">{status}</div>
+            {status !== null && <div className="folder-view-status">{status}</div>}
         </div>
     );
 };
